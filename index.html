@@ -1,0 +1,2943 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aquarium ASCII 3D — Fichier unique</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #020b14;
+      color: #e2e8f0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+    body.cursor-idle, body.cursor-idle #aquarium {
+      cursor: none !important;
+    }
+    #aquarium {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .menu {
+      position: fixed;
+      z-index: 30;
+      width: 324px;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(2, 11, 20, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+      display: none;
+    }
+    .menu.open {
+      display: block;
+    }
+    .menu-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .menu-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+    .menu-meta {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: #94a3b8;
+      font-variant-numeric: tabular-nums;
+    }
+    .close-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 18px;
+      line-height: 1;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .close-btn:hover {
+      background: rgba(30, 41, 59, 0.85);
+      color: #f8fafc;
+    }
+    .section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #94a3b8;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .seg-3, .seg-5 {
+      display: grid;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.85);
+    }
+    .seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .seg-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.78);
+      color: #e2e8f0;
+      font: 500 11px/1 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 34px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+    .btn:hover {
+      background: rgba(30, 41, 59, 0.88);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .btn.active {
+      background: rgba(14, 165, 233, 0.22);
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #e0f2fe;
+    }
+    .seg-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
+      font: 500 11px/1 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 28px;
+      padding: 5px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: #e2e8f0; }
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.25);
+      color: #bae6fd;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .slider-val {
+      width: 34px;
+      text-align: right;
+      font-family: 'IBM Plex Mono', monospace;
+      color: #7dd3fc;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type='range'] {
+      width: 98px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+    .link-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #7dd3fc;
+      font: 500 11px/1 'Plus Jakarta Sans', system-ui, sans-serif;
+      cursor: pointer;
+      padding: 0;
+    }
+    .link-btn.off { color: #64748b; }
+  </style>
+</head>
+<body>
+  <canvas id="aquarium"></canvas>
+
+  <div class="menu" id="menu" role="dialog" aria-label="Réglages de l'aquarium">
+    <div class="menu-head">
+      <div>
+        <h2 class="menu-title">Aquarium ASCII 3D</h2>
+        <p class="menu-meta" id="meta">2 requins · 25 poissons · 1 raie · 1 tortue</p>
+      </div>
+      <button class="close-btn" id="btnClose" aria-label="Fermer">×</button>
+    </div>
+
+    <div class="section grid-2">
+      <button class="btn" id="btnFullscreen">Plein écran (F)</button>
+      <button class="btn" id="btnPause">Pause</button>
+      <button class="btn" id="btnSound">Son coupé</button>
+      <button class="btn" id="btnZen">Mode Zen</button>
+    </div>
+
+    <div class="section">
+      <div class="section-label"><span>Ambiance lumineuse</span></div>
+      <div class="seg-3" id="themeBtns">
+        <button class="seg-btn active" data-theme="lagoon">Lagon</button>
+        <button class="seg-btn" data-theme="twilight">Crépuscule</button>
+        <button class="seg-btn" data-theme="abyss">Abysses</button>
+        <button class="seg-btn" data-theme="cycle">Cycle</button>
+        <button class="seg-btn" data-theme="realtime">Heure réelle</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">
+        <span>Échelle ASCII (écran / TV)</span>
+        <button class="link-btn" id="btnWake">Veille bloquée</button>
+      </div>
+      <div class="seg-5" id="densityBtns">
+        <button class="seg-btn active" data-density="auto">Auto</button>
+        <button class="seg-btn" data-density="tv">TV (XL)</button>
+        <button class="seg-btn" data-density="large">Grand</button>
+        <button class="seg-btn" data-density="normal">Normal</button>
+        <button class="seg-btn" data-density="fine">Fin</button>
+      </div>
+    </div>
+
+    <div class="section slider-row">
+      <span>Courant marin</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="range" id="rangeCurrent" min="0.2" max="2.5" step="0.1" value="1.0" />
+        <span class="slider-val" id="currentVal">1.0×</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="grid-2" style="margin-bottom:6px;">
+        <button class="btn" id="btnAddFish">+ Poisson</button>
+        <button class="btn" id="btnAddShark">+ Requin</button>
+        <button class="btn" id="btnAddManta">+ Raie</button>
+        <button class="btn" id="btnAddTurtle">+ Tortue</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn active" id="btnBubbles">Bulles : Normal</button>
+        <button class="btn" id="btnReset">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      /**
+ * Aquarium ASCII 3D — Moteur autonome (HTML5 Canvas + Z-Buffer ASCII 3D)
+ * Zéro dépendance externe. Peut être exécuté dans React ou exporté en fichier HTML unique.
+ */
+
+function createAquarium(canvas, initialOptions = {}) {
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) {
+    throw new Error('Canvas 2D non supporté');
+  }
+
+  const THEMES = {
+    lagoon: {
+      name: 'Lagon',
+      bgTop: [7, 46, 74],
+      bgMid: [4, 27, 46],
+      bgBottom: [2, 12, 22],
+      fog: [5, 30, 48],
+      ray: [110, 235, 250],
+      surface: [186, 238, 255],
+      surfaceDeep: [56, 189, 248],
+      sandTop: [194, 166, 118],
+      sandMid: [148, 122, 84],
+      sandDeep: [74, 66, 54],
+      rock: [88, 102, 114],
+      wreck: [112, 84, 62],
+      kelpBase: [16, 165, 115],
+      kelpTip: [74, 222, 128],
+      kelpDark: [13, 108, 92],
+    },
+    abyss: {
+      name: 'Abysses',
+      bgTop: [4, 18, 36],
+      bgMid: [2, 9, 22],
+      bgBottom: [1, 4, 10],
+      fog: [3, 12, 26],
+      ray: [34, 211, 238],
+      surface: [125, 211, 252],
+      surfaceDeep: [14, 165, 233],
+      sandTop: [92, 108, 128],
+      sandMid: [64, 78, 96],
+      sandDeep: [32, 42, 56],
+      rock: [56, 68, 86],
+      wreck: [68, 76, 94],
+      kelpBase: [14, 145, 168],
+      kelpTip: [56, 228, 242],
+      kelpDark: [17, 74, 102],
+    },
+    twilight: {
+      name: 'Crépuscule',
+      bgTop: [24, 38, 68],
+      bgMid: [11, 21, 42],
+      bgBottom: [4, 8, 18],
+      fog: [13, 24, 48],
+      ray: [251, 191, 36],
+      surface: [254, 240, 198],
+      surfaceDeep: [245, 158, 11],
+      sandTop: [182, 138, 98],
+      sandMid: [132, 98, 72],
+      sandDeep: [64, 48, 44],
+      rock: [84, 78, 96],
+      wreck: [106, 74, 58],
+      kelpBase: [22, 152, 108],
+      kelpTip: [163, 230, 53],
+      kelpDark: [18, 86, 76],
+    },
+  };
+
+  const DENSITY_MAP = {
+    tv: 22,
+    large: 16,
+    normal: 13,
+    fine: 10,
+  };
+
+  const state = {
+    theme: initialOptions.theme || 'lagoon',
+    density: initialOptions.density || 'auto',
+    bubbleLevel: initialOptions.bubbleLevel || 'normal',
+    currentSpeed: initialOptions.currentSpeed ?? 1.0,
+    paused: Boolean(initialOptions.paused),
+    zenMode: Boolean(initialOptions.zenMode),
+    reducedMotion: Boolean(initialOptions.reducedMotion),
+    onCountsChange: initialOptions.onCountsChange || null,
+    onBubbleEmit: initialOptions.onBubbleEmit || null,
+  };
+
+  let activeThemePalette = THEMES.lagoon;
+  let activeNightFactor = 0;
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let fontSize = DENSITY_MAP[state.density] || 13;
+  let cellW = 8;
+  let cellH = 15;
+  let charAspect = 0.53;
+  let cols = 120;
+  let rows = 44;
+
+  // World dimensions in isotropic units (1 unit = 1 row vertically)
+  let worldW = 64;
+  let worldH = 44;
+
+  // Flat typed buffers for zero-GC ASCII Z-buffering
+  let bufLen = 0;
+  let charBuf = new Uint16Array(0);
+  let rBuf = new Uint8Array(0);
+  let gBuf = new Uint8Array(0);
+  let bBuf = new Uint8Array(0);
+  let zBuf = new Float32Array(0);
+  let beamBuf = new Float32Array(0);
+
+  // Simulation entities
+  let time = 0;
+  let lastTs = 0;
+  let rafId = 0;
+  let destroyed = false;
+
+  const creatures = [];
+  const rareCreatures = [];
+  const boids = [];
+  const jellies = [];
+  const kelps = [];
+  const corals = [];
+  const rocks = [];
+  const bubbles = [];
+  const motes = [];
+  const vents = [];
+  const ripples = [];
+
+  let rareSpawnTimer = 4.5;
+  let lastRareKind = '';
+
+  // Helpers
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+  const wrapAngle = (a) => {
+    while (a > Math.PI) a -= Math.PI * 2;
+    while (a < -Math.PI) a += Math.PI * 2;
+    return a;
+  };
+  const lerpAngle = (a, b, t) => a + wrapAngle(b - a) * t;
+
+  function allocateBuffers() {
+    const newLen = cols * rows;
+    if (newLen !== bufLen) {
+      bufLen = newLen;
+      charBuf = new Uint16Array(bufLen);
+      rBuf = new Uint8Array(bufLen);
+      gBuf = new Uint8Array(bufLen);
+      bBuf = new Uint8Array(bufLen);
+      zBuf = new Float32Array(bufLen);
+      beamBuf = new Float32Array(bufLen);
+    }
+  }
+
+  function computeAutoFontSize(viewW) {
+    let size = clamp(Math.round(viewW / 135), 12, 24);
+    const estCellW = Math.max(5.5, size * 0.6);
+    const estCellH = Math.round(size * 1.18);
+    const estCells = (viewW / estCellW) * ((height || viewW * 0.56) / estCellH);
+    if (estCells > 28000 && size < 24) {
+      size = Math.min(24, Math.ceil(size * Math.sqrt(estCells / 26000)));
+    }
+    return size;
+  }
+
+  function lerpRgb(a, b, t) {
+    return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+  }
+
+  function blendThemes(A, B, t) {
+    return {
+      bgTop: lerpRgb(A.bgTop, B.bgTop, t),
+      bgMid: lerpRgb(A.bgMid, B.bgMid, t),
+      bgBottom: lerpRgb(A.bgBottom, B.bgBottom, t),
+      fog: lerpRgb(A.fog, B.fog, t),
+      ray: lerpRgb(A.ray, B.ray, t),
+      surface: lerpRgb(A.surface, B.surface, t),
+      surfaceDeep: lerpRgb(A.surfaceDeep, B.surfaceDeep, t),
+      sandTop: lerpRgb(A.sandTop, B.sandTop, t),
+      sandMid: lerpRgb(A.sandMid, B.sandMid, t),
+      sandDeep: lerpRgb(A.sandDeep, B.sandDeep, t),
+      rock: lerpRgb(A.rock, B.rock, t),
+      wreck: lerpRgb(A.wreck, B.wreck, t),
+      kelpBase: lerpRgb(A.kelpBase, B.kelpBase, t),
+      kelpTip: lerpRgb(A.kelpTip, B.kelpTip, t),
+      kelpDark: lerpRgb(A.kelpDark, B.kelpDark, t),
+    };
+  }
+
+  function resolveThemeAt(phase01) {
+    // Smooth periodic solar cycle: 0..0.38 lagoon, 0.38..0.52 twilight, 0.52..0.85 abyss, 0.85..1.0 twilight->lagoon
+    const smooth = (x) => x * x * (3 - 2 * x);
+    if (phase01 < 0.36) {
+      return { palette: THEMES.lagoon, nightFactor: 0 };
+    }
+    if (phase01 < 0.5) {
+      const t = smooth((phase01 - 0.36) / 0.14);
+      return { palette: blendThemes(THEMES.lagoon, THEMES.twilight, t), nightFactor: t * 0.45 };
+    }
+    if (phase01 < 0.62) {
+      const t = smooth((phase01 - 0.5) / 0.12);
+      return { palette: blendThemes(THEMES.twilight, THEMES.abyss, t), nightFactor: 0.45 + t * 0.55 };
+    }
+    if (phase01 < 0.84) {
+      return { palette: THEMES.abyss, nightFactor: 1 };
+    }
+    if (phase01 < 0.93) {
+      const t = smooth((phase01 - 0.84) / 0.09);
+      return { palette: blendThemes(THEMES.abyss, THEMES.twilight, t), nightFactor: 1 - t * 0.55 };
+    }
+    const t = smooth((phase01 - 0.93) / 0.07);
+    return { palette: blendThemes(THEMES.twilight, THEMES.lagoon, t), nightFactor: 0.45 * (1 - t) };
+  }
+
+  function resolveActiveTheme() {
+    if (state.theme === 'cycle') {
+      const cyclePhase = (time % 180) / 180;
+      return resolveThemeAt(cyclePhase);
+    }
+    if (state.theme === 'realtime') {
+      const now = new Date();
+      const hours = now.getHours() + now.getMinutes() / 60;
+      // Map 09:00 -> phase 0.0 (bright lagoon), 18:30 -> 0.45 (twilight), 22:00..05:00 -> abyss
+      const shifted = ((hours - 9 + 24) % 24) / 24;
+      return resolveThemeAt(shifted);
+    }
+    const palette = THEMES[state.theme] || THEMES.lagoon;
+    const nightFactor = state.theme === 'abyss' ? 1 : state.theme === 'twilight' ? 0.45 : 0;
+    return { palette, nightFactor };
+  }
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.floor(rect.width);
+    height = Math.floor(rect.height);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+
+    fontSize = state.density === 'auto' ? computeAutoFontSize(width) : DENSITY_MAP[state.density] || 13;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = `600 ${fontSize}px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
+    const metrics = ctx.measureText('M');
+    cellW = Math.max(5.5, metrics.width);
+    cellH = Math.round(fontSize * 1.18);
+    charAspect = cellW / cellH;
+
+    const prevWorldW = worldW;
+    const prevWorldH = worldH;
+
+    cols = Math.max(48, Math.floor(width / cellW));
+    rows = Math.max(22, Math.floor(height / cellH));
+    worldW = cols * charAspect;
+    worldH = rows;
+
+    allocateBuffers();
+
+    // Rescale positions smoothly if already initialized
+    if (prevWorldW > 0 && creatures.length > 0) {
+      const sx = worldW / prevWorldW;
+      const sy = worldH / prevWorldH;
+      for (const c of creatures) {
+        c.x *= sx;
+        c.y *= sy;
+      }
+      for (const b of boids) {
+        b.x *= sx;
+        b.y *= sy;
+      }
+      for (const j of jellies) {
+        j.x *= sx;
+        j.y *= sy;
+      }
+      for (const rc of rareCreatures) {
+        if (rc.kind === 'moray') {
+          rc.x = rc.anchorFrac * worldW;
+          rc.y = seabedRowAt(Math.round(rc.anchorFrac * cols), rc.anchorZ) - 1.2;
+        } else {
+          rc.x *= sx;
+          rc.y *= sy;
+        }
+      }
+      rebuildScenery();
+    }
+  }
+
+  // Plot character into Z-buffer with depth fog & caustic sunbeam boost
+  function plot(col, row, z, chCode, r, g, b, skipFog = false) {
+    if (col < 0 || col >= cols || row < 0 || row >= rows) return;
+    const idx = row * cols + col;
+    if (z < zBuf[idx]) return;
+
+    const T = activeThemePalette;
+    let fr = r;
+    let fg = g;
+    let fb = b;
+
+    // Sunbeam illumination boost
+    const beam = beamBuf[idx];
+    if (beam > 0.01) {
+      const boost = beam * 0.24;
+      fr = fr + (T.ray[0] - fr) * boost + 18 * beam;
+      fg = fg + (T.ray[1] - fg) * boost + 18 * beam;
+      fb = fb + (T.ray[2] - fb) * boost + 18 * beam;
+    }
+
+    if (!skipFog) {
+      const depthNorm = clamp(1 - z, 0, 1);
+      const fogAmount = clamp(depthNorm * 0.74, 0, 0.8);
+      const vDepth = clamp(row / Math.max(1, rows), 0, 1);
+      const fogR = lerp(T.fog[0], T.bgBottom[0], vDepth * 0.6);
+      const fogG = lerp(T.fog[1], T.bgBottom[1], vDepth * 0.6);
+      const fogB = lerp(T.fog[2], T.bgBottom[2], vDepth * 0.6);
+
+      fr = lerp(fr, fogR, fogAmount);
+      fg = lerp(fg, fogG, fogAmount);
+      fb = lerp(fb, fogB, fogAmount);
+    }
+
+    zBuf[idx] = z;
+    charBuf[idx] = chCode;
+    rBuf[idx] = clamp(Math.round(fr), 0, 255);
+    gBuf[idx] = clamp(Math.round(fg), 0, 255);
+    bBuf[idx] = clamp(Math.round(fb), 0, 255);
+  }
+
+  function seabedRowAt(col, z) {
+    const nx = col / Math.max(1, cols);
+    const dune =
+      Math.sin(nx * 6.2 + z * 4.1) * 1.15 +
+      Math.sin(nx * 14.5 - z * 2.7) * 0.48 +
+      Math.cos(nx * 2.8 + 1.3) * 0.9;
+    const baseOffset = 2.0 + (1 - z) * 2.8;
+    return rows - baseOffset + dune;
+  }
+
+  function rebuildScenery() {
+    kelps.length = 0;
+    corals.length = 0;
+    rocks.length = 0;
+    vents.length = 0;
+
+    // Kelp & seaweed across multiple depth planes
+    const kelpCount = Math.max(18, Math.round(cols * 0.17));
+    for (let i = 0; i < kelpCount; i++) {
+      const z = i < kelpCount * 0.35 ? rand(0.2, 0.42) : i < kelpCount * 0.72 ? rand(0.45, 0.72) : rand(0.75, 0.94);
+      const col = Math.round(rand(2, cols - 3));
+      const maxH = z < 0.4 ? rand(10, 22) : z < 0.75 ? rand(8, 25) : rand(6, 17);
+      const type = Math.random() < 0.65 ? 'kelp' : 'seagrass';
+      kelps.push({
+        col,
+        z,
+        height: Math.min(Math.round(maxH), Math.max(5, Math.floor(rows * 0.56))),
+        phase: rand(0, Math.PI * 2),
+        freq: rand(0.24, 0.42),
+        speed: rand(1.1, 1.85),
+        type,
+        hueShift: rand(-18, 22),
+      });
+    }
+    kelps.sort((a, b) => a.z - b.z);
+
+    // Rock clusters
+    const rockCount = Math.max(5, Math.round(cols / 28));
+    for (let i = 0; i < rockCount; i++) {
+      const z = i % 2 === 0 ? rand(0.35, 0.55) : rand(0.68, 0.88);
+      rocks.push({
+        col: Math.round(rand(6, cols - 10)),
+        z,
+        w: Math.round(rand(6, 14)),
+        h: Math.round(rand(3, 6)),
+        seed: rand(0, 100),
+      });
+    }
+
+    // Corals & Sea Anemones
+    const coralPalettes = [
+      [251, 113, 133], // coral rose
+      [251, 146, 60],  // vibrant orange
+      [232, 121, 249], // reef magenta
+      [45, 212, 191],  // seafoam teal
+      [250, 204, 21],  // golden sun coral
+      [244, 63, 94],   // crimson
+    ];
+    const coralCount = Math.max(10, Math.round(cols / 13));
+    for (let i = 0; i < coralCount; i++) {
+      const z = rand(0.32, 0.9);
+      const kinds = ['staghorn', 'brain', 'anemone', 'tube'];
+      const kind = kinds[i % kinds.length];
+      corals.push({
+        col: Math.round(rand(4, cols - 5)),
+        z,
+        kind,
+        size: Math.round(rand(3, 6)),
+        color: coralPalettes[i % coralPalettes.length],
+        phase: rand(0, Math.PI * 2),
+      });
+    }
+
+    // Bubble vents (including near shipwreck & rock crevices)
+    const ventPositions = [0.18, 0.28, 0.54, 0.78, 0.9];
+    for (let i = 0; i < ventPositions.length; i++) {
+      const col = Math.round(cols * ventPositions[i]);
+      const z = i === 1 ? 0.3 : rand(0.45, 0.85);
+      vents.push({
+        col,
+        z,
+        timer: rand(0, 0.6),
+        interval: rand(0.25, 0.7),
+      });
+    }
+  }
+
+  function initEcosystem() {
+    creatures.length = 0;
+    rareCreatures.length = 0;
+    boids.length = 0;
+    jellies.length = 0;
+    bubbles.length = 0;
+    motes.length = 0;
+    ripples.length = 0;
+    rareSpawnTimer = rand(3.5, 7.5);
+    lastRareKind = '';
+
+    // 1. Two majestic sharks (Great White + Hammerhead) at distinct depths
+    spawnShark('great_white', {
+      x: worldW * 0.28,
+      y: worldH * 0.34,
+      z: 0.74,
+      yaw: 0.08,
+    });
+    spawnShark('hammerhead', {
+      x: worldW * 0.72,
+      y: worldH * 0.46,
+      z: 0.44,
+      yaw: Math.PI - 0.12,
+    });
+
+    // 2. Diverse colorful reef & deep-sea fish (including lanternfish)
+    const initialSpecies = [
+      'clownfish',
+      'clownfish',
+      'tang',
+      'tang',
+      'angelfish',
+      'angelfish',
+      'butterfly',
+      'snapper',
+      'lanternfish',
+      'lanternfish',
+    ];
+    for (const sp of initialSpecies) {
+      spawnFish(sp);
+    }
+
+    // 2b. Peaceful rare pelagic visitors (Manta Ray & Sea Turtle)
+    spawnManta({ x: worldW * 0.62, y: worldH * 0.28, z: 0.42, yaw: Math.PI - 0.14 });
+    spawnTurtle({ x: worldW * 0.22, y: worldH * 0.56, z: 0.62, yaw: 0.18 });
+
+    // 3. Synchronized schooling fish (Boids)
+    const schoolCount = 15;
+    const schoolZ = 0.56;
+    const centerX = worldW * 0.55;
+    const centerY = worldH * 0.36;
+    for (let i = 0; i < schoolCount; i++) {
+      boids.push({
+        x: centerX + rand(-7, 7),
+        y: centerY + rand(-4, 4),
+        z: clamp(schoolZ + rand(-0.12, 0.12), 0.24, 0.86),
+        yaw: rand(-0.4, 0.4),
+        pitch: rand(-0.1, 0.1),
+        speed: rand(5.2, 6.4),
+        swimPhase: rand(0, Math.PI * 2),
+        length: rand(3.1, 3.8),
+        hue: i % 3 === 0 ? [125, 211, 252] : [56, 189, 248],
+      });
+    }
+
+    // 4. Translucent bioluminescent jellyfish (drifting organically with the current)
+    for (let i = 0; i < 2; i++) {
+      jellies.push({
+        active: i === 0,
+        respawnTimer: i === 0 ? 0 : rand(6, 15),
+        x: i === 0 ? worldW * 0.28 : -8,
+        y: worldH * rand(0.24, 0.52),
+        z: i === 0 ? 0.42 : 0.66,
+        vy: 0,
+        driftMul: rand(0.85, 1.2),
+        phase: rand(0, Math.PI * 2),
+        color: i === 0 ? [192, 132, 252] : [103, 232, 249],
+      });
+    }
+
+    // 5. Marine snow / plankton motes for subtle depth parallax
+    for (let i = 0; i < 65; i++) {
+      motes.push({
+        x: rand(0, worldW),
+        y: rand(3, worldH - 3),
+        z: rand(0.15, 0.96),
+        phase: rand(0, Math.PI * 2),
+        speed: rand(0.25, 0.7),
+      });
+    }
+
+    rebuildScenery();
+    notifyCounts();
+  }
+
+  function notifyCounts() {
+    if (typeof state.onCountsChange === 'function') {
+      const sharks = creatures.filter((c) => c.category === 'shark').length;
+      const rays = creatures.filter((c) => c.category === 'manta').length;
+      const turtles = creatures.filter((c) => c.category === 'turtle').length;
+      const fish = creatures.filter((c) => c.category === 'fish').length + boids.length;
+      const activeJellies = jellies.filter((j) => j.active).length;
+      state.onCountsChange({ sharks, fish, jellies: activeJellies, rays, turtles });
+    }
+  }
+
+  function spawnShark(variant, overrides = {}) {
+    const isHammer = variant === 'hammerhead';
+    const x = overrides.x ?? rand(worldW * 0.2, worldW * 0.8);
+    const y = overrides.y ?? rand(worldH * 0.22, worldH * 0.62);
+    const z = overrides.z ?? rand(0.36, 0.84);
+    const yaw = overrides.yaw ?? (Math.random() < 0.5 ? rand(-0.25, 0.25) : Math.PI + rand(-0.25, 0.25));
+
+    creatures.push({
+      category: 'shark',
+      species: variant || (Math.random() < 0.5 ? 'great_white' : 'hammerhead'),
+      x,
+      y,
+      z,
+      yaw,
+      targetYaw: yaw,
+      pitch: 0,
+      targetPitch: 0,
+      speed: isHammer ? rand(5.2, 6.2) : rand(4.5, 5.6),
+      baseSpeed: isHammer ? rand(5.2, 6.2) : rand(4.5, 5.6),
+      length: isHammer ? 14.5 : 16.5,
+      height: isHammer ? 2.5 : 2.85,
+      thickness: isHammer ? 1.8 : 2.1,
+      swimPhase: rand(0, Math.PI * 2),
+      turnTimer: rand(2.5, 6.5),
+      wanderPhase: rand(0, Math.PI * 2),
+    });
+    notifyCounts();
+  }
+
+  function spawnManta(overrides = {}) {
+    const yaw = overrides.yaw ?? (Math.random() < 0.5 ? rand(-0.2, 0.2) : Math.PI + rand(-0.2, 0.2));
+    creatures.push({
+      category: 'manta',
+      species: 'manta',
+      x: overrides.x ?? rand(worldW * 0.2, worldW * 0.8),
+      y: overrides.y ?? rand(worldH * 0.2, worldH * 0.55),
+      z: overrides.z ?? rand(0.34, 0.72),
+      yaw,
+      targetYaw: yaw,
+      pitch: 0,
+      targetPitch: 0,
+      speed: rand(3.1, 3.9),
+      baseSpeed: rand(3.1, 3.9),
+      length: 9.2,
+      height: 1.2,
+      thickness: 6.4,
+      swimPhase: rand(0, Math.PI * 2),
+      turnTimer: rand(4.0, 8.5),
+      wanderPhase: rand(0, Math.PI * 2),
+    });
+    notifyCounts();
+  }
+
+  function spawnTurtle(overrides = {}) {
+    const yaw = overrides.yaw ?? (Math.random() < 0.5 ? rand(-0.2, 0.2) : Math.PI + rand(-0.2, 0.2));
+    creatures.push({
+      category: 'turtle',
+      species: 'turtle',
+      x: overrides.x ?? rand(worldW * 0.2, worldW * 0.8),
+      y: overrides.y ?? rand(worldH * 0.3, worldH * 0.72),
+      z: overrides.z ?? rand(0.42, 0.82),
+      yaw,
+      targetYaw: yaw,
+      pitch: 0,
+      targetPitch: 0,
+      speed: rand(2.3, 3.0),
+      baseSpeed: rand(2.3, 3.0),
+      length: 7.4,
+      height: 1.75,
+      thickness: 2.8,
+      swimPhase: rand(0, Math.PI * 2),
+      turnTimer: rand(4.5, 9.0),
+      wanderPhase: rand(0, Math.PI * 2),
+    });
+    notifyCounts();
+  }
+
+  function spawnFish(species, overrides = {}) {
+    const all = ['clownfish', 'tang', 'angelfish', 'butterfly', 'snapper', 'lanternfish'];
+    const sp = species || all[Math.floor(Math.random() * all.length)];
+    const presets = {
+      clownfish: { length: 5.8, height: 1.55, thickness: 1.05, speed: 3.6 },
+      tang: { length: 6.4, height: 1.75, thickness: 0.95, speed: 4.5 },
+      angelfish: { length: 6.2, height: 2.65, thickness: 0.65, speed: 3.1 },
+      butterfly: { length: 5.5, height: 1.85, thickness: 0.8, speed: 4.1 },
+      snapper: { length: 7.4, height: 1.7, thickness: 1.1, speed: 4.9 },
+      lanternfish: { length: 5.4, height: 1.45, thickness: 0.85, speed: 3.2 },
+    };
+    const p = presets[sp] || presets.clownfish;
+    const yaw = overrides.yaw ?? (Math.random() < 0.5 ? rand(-0.35, 0.35) : Math.PI + rand(-0.35, 0.35));
+
+    creatures.push({
+      category: 'fish',
+      species: sp,
+      x: overrides.x ?? rand(worldW * 0.14, worldW * 0.86),
+      y: overrides.y ?? rand(worldH * 0.24, worldH * 0.78),
+      z: overrides.z ?? rand(0.28, 0.88),
+      yaw,
+      targetYaw: yaw,
+      pitch: 0,
+      targetPitch: 0,
+      speed: p.speed * rand(0.88, 1.15),
+      baseSpeed: p.speed,
+      length: p.length * rand(0.92, 1.12),
+      height: p.height,
+      thickness: p.thickness,
+      swimPhase: rand(0, Math.PI * 2),
+      turnTimer: rand(1.4, 4.5),
+      wanderPhase: rand(0, Math.PI * 2),
+      burstTimer: rand(0, 3),
+    });
+    notifyCounts();
+  }
+
+  function spawnBubbleBurst(col, row, count = 12, zOverride = null) {
+    const x = col * charAspect;
+    const y = row;
+    for (let i = 0; i < count; i++) {
+      bubbles.push({
+        x: x + rand(-1.1, 1.1),
+        y: y + rand(-0.8, 0.8),
+        z: zOverride ?? rand(0.55, 0.92),
+        vy: rand(3.2, 6.2),
+        wobbleFreq: rand(2.2, 4.4),
+        wobblePhase: rand(0, Math.PI * 2),
+        sizeBias: rand(0, 1),
+      });
+    }
+    if (bubbles.length > 260) {
+      bubbles.splice(0, bubbles.length - 260);
+    }
+    if (typeof state.onBubbleEmit === 'function') {
+      state.onBubbleEmit(clamp(count / 14, 0.25, 1.0));
+    }
+  }
+
+  // Trigger scatter impulse when user clicks water
+  function interactAt(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const col = Math.floor((clientX - rect.left) / cellW);
+    const row = Math.floor((clientY - rect.top) / cellH);
+    spawnBubbleBurst(col, row, 14, 0.82);
+
+    const wx = col * charAspect;
+    const wy = row;
+
+    // Gentle reaction from nearby fish & boids
+    for (const b of boids) {
+      const dx = b.x - wx;
+      const dy = b.y - wy;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 14 && dist > 0.01) {
+        b.yaw = Math.atan2(0, dx >= 0 ? 1 : -1) + rand(-0.35, 0.35);
+        b.pitch = clamp((dy / dist) * 0.45, -0.4, 0.4);
+        b.speed = Math.min(9.5, b.speed + 3.2);
+      }
+    }
+    for (const c of creatures) {
+      if (c.category === 'fish') {
+        const dx = c.x - wx;
+        const dy = c.y - wy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 12 && dist > 0.01) {
+          c.targetYaw = dx >= 0 ? rand(-0.35, 0.35) : Math.PI + rand(-0.35, 0.35);
+          c.speed = c.baseSpeed * 1.65;
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // 3D PARAMETRIC UNDULATING CREATURE RENDERER (Sharks + Reef Fish + Boids)
+  // =========================================================================
+  function getShadingChar(light, nx, ny, nz, cosY) {
+    // Choose crisp ASCII character by surface lighting & curvature
+    if (light > 0.84) return 64; // '@'
+    if (light > 0.74) return 35; // '#'
+    if (light > 0.63) return 37; // '%'
+    if (light > 0.51) return 61; // '='
+    if (light > 0.4) return 43;  // '+'
+    if (light > 0.3) return 45;  // '-'
+    if (light > 0.2) return 58;  // ':'
+    return 46;                   // '.'
+  }
+
+  function getSharkColor(species, u, ly, lz, part, light) {
+    const isHammer = species === 'hammerhead';
+    if (part === 'eye') {
+      return [248, 250, 252];
+    }
+    if (part === 'gill') {
+      return [30, 41, 59];
+    }
+    if (part === 'fin') {
+      const base = isHammer ? [118, 128, 146] : [98, 118, 142];
+      return [base[0] * (0.65 + light * 0.55), base[1] * (0.65 + light * 0.55), base[2] * (0.65 + light * 0.55)];
+    }
+    // Countershading: slate-blue back fading to silver-white belly
+    const bellyBlend = clamp((-ly - 0.1) * 1.4, 0, 1);
+    const dorsalR = isHammer ? 128 : 96;
+    const dorsalG = isHammer ? 136 : 120;
+    const dorsalB = isHammer ? 152 : 148;
+    const bellyR = 226;
+    const bellyG = 234;
+    const bellyB = 242;
+
+    const r = lerp(dorsalR, bellyR, bellyBlend) * (0.52 + light * 0.62);
+    const g = lerp(dorsalG, bellyG, bellyBlend) * (0.52 + light * 0.62);
+    const b = lerp(dorsalB, bellyB, bellyBlend) * (0.52 + light * 0.62);
+    return [r, g, b];
+  }
+
+  function getFishColor(species, u, ly, lz, part, light) {
+    if (part === 'eye') return [255, 255, 255];
+    const shade = 0.54 + light * 0.62;
+
+    if (species === 'clownfish') {
+      // Tangerine orange with 3 black-rimmed white bands
+      const band1 = Math.abs(u - 0.22) < 0.055;
+      const band2 = Math.abs(u - 0.52) < 0.065;
+      const band3 = Math.abs(u - 0.78) < 0.045;
+      const rim1 = Math.abs(u - 0.22) < 0.08;
+      const rim2 = Math.abs(u - 0.52) < 0.09;
+      const rim3 = Math.abs(u - 0.78) < 0.07;
+      if (band1 || band2 || band3) return [248 * shade, 250 * shade, 252 * shade];
+      if (rim1 || rim2 || rim3) return [30 * shade, 30 * shade, 36 * shade];
+      return [251 * shade, 128 * shade, 42 * shade];
+    }
+
+    if (species === 'tang') {
+      // Electric royal blue body, black saddle, bright canary-yellow tail
+      if (part === 'tail' || u > 0.79) return [250 * shade, 204 * shade, 21 * shade];
+      if (ly > 0.22 && u > 0.2 && u < 0.68) return [20 * shade, 28 * shade, 48 * shade];
+      return [37 * shade, 118 * shade, 245 * shade];
+    }
+
+    if (species === 'angelfish') {
+      // Silver-gold with bold midnight vertical stripes & teal fin highlights
+      const stripe =
+        Math.abs(u - 0.2) < 0.055 ||
+        Math.abs(u - 0.45) < 0.06 ||
+        Math.abs(u - 0.7) < 0.055;
+      if (stripe) return [24 * shade, 32 * shade, 52 * shade];
+      if (part === 'fin') return [45 * shade, 212 * shade, 191 * shade];
+      return [245 * shade, 188 * shade, 66 * shade];
+    }
+
+    if (species === 'butterfly') {
+      // Bright lemon yellow, dark eye stripe, white cheek
+      if (Math.abs(u - 0.14) < 0.05) return [24 * shade, 28 * shade, 36 * shade];
+      if (u < 0.26) return [245 * shade, 245 * shade, 248 * shade];
+      return [253 * shade, 224 * shade, 58 * shade];
+    }
+
+    if (species === 'lanternfish') {
+      // Deep midnight-indigo body with glowing cyan lateral photophores
+      const photophore =
+        Math.abs(ly) < 0.28 && (Math.abs(u - 0.32) < 0.04 || Math.abs(u - 0.48) < 0.04 || Math.abs(u - 0.64) < 0.04);
+      if (photophore) return [103, 249, 255];
+      const belly = clamp(-ly * 1.1 + 0.25, 0, 1);
+      return [lerp(28, 72, belly) * shade, lerp(44, 108, belly) * shade, lerp(96, 178, belly) * shade];
+    }
+
+    // Snapper: coral-crimson dorsal fading to pearlescent silver-rose belly
+    const belly = clamp(-ly * 1.3 + 0.35, 0, 1);
+    const r = lerp(244, 248, belly) * shade;
+    const g = lerp(63, 195, belly) * shade;
+    const b = lerp(94, 205, belly) * shade;
+    return [r, g, b];
+  }
+
+  function renderCreature3D(c) {
+    const isShark = c.category === 'shark';
+    const isAngel = c.species === 'angelfish';
+    const isHammer = c.species === 'hammerhead';
+
+    const cosY = Math.cos(c.yaw);
+    const sinY = Math.sin(c.yaw);
+    const cosP = Math.cos(c.pitch);
+    const sinP = Math.sin(c.pitch);
+
+    const baseScale = 0.44 + 0.68 * clamp(c.z, 0.08, 1.15);
+    const L = c.length;
+    const H = c.height;
+    const W = c.thickness;
+
+    // Traveling 3D lateral undulation parameters
+    const waveFreq = isShark ? 6.6 : 7.4;
+    const waveAmp = (isShark ? 0.165 : 0.19) * L * clamp(0.65 + c.speed * 0.07, 0.7, 1.35);
+
+    const uSteps = Math.max(18, Math.ceil(L * baseScale * 2.6));
+    const vSteps = Math.max(10, Math.ceil(H * baseScale * 5.2));
+
+    // Helper to project any local point (lx, ly, lz) + spine wave lat + normal
+    const projectPoint = (lx, ly, lz, lat, nxL, nyL, nzL, part, u) => {
+      const pz = lz + lat;
+
+      // Pitch rotation around Z
+      const px0 = lx * cosP - ly * sinP;
+      const py0 = lx * sinP + ly * cosP;
+
+      // Yaw rotation around Y
+      const wx = px0 * cosY - pz * sinY;
+      const wz = px0 * sinY + pz * cosY;
+      const wy = py0;
+
+      // Rotate normal
+      const nx = nxL * cosY - nzL * sinY;
+      const nz = nxL * sinY + nzL * cosY;
+      const ny = nyL;
+
+      // Subtle top-front directional underwater sun lighting
+      const light = clamp(0.44 + ny * 0.34 + nz * 0.34 - nx * 0.08, 0.12, 1.0);
+
+      const worldZ = c.z + wz * 0.016 + (part === 'eye' && nz > 0.12 ? 0.004 : part === 'gill' && nz > 0.12 ? 0.002 : 0);
+      const scale = 0.44 + 0.68 * clamp(worldZ, 0.08, 1.15);
+
+      const col = Math.round(c.x / charAspect + (wx * scale) / charAspect);
+      const row = Math.round(c.y - wy * scale + wz * scale * 0.12);
+
+      let chCode;
+      if (part === 'eye') {
+        chCode = 64; // '@'
+      } else if (part === 'gill') {
+        chCode = cosY >= 0 ? 40 : 41; // '(' or ')'
+      } else if (part === 'dorsal') {
+        if (Math.abs(cosY) < 0.28) chCode = 124; // '|'
+        else chCode = cosY > 0 ? 47 : 92; // '/' or '\'
+      } else if (part === 'tail') {
+        if (Math.abs(cosY) < 0.25) chCode = 124;
+        else if (ly > 0.15) chCode = cosY > 0 ? 92 : 47;
+        else if (ly < -0.15) chCode = cosY > 0 ? 47 : 92;
+        else chCode = cosY > 0 ? 60 : 62; // '<' or '>'
+      } else if (part === 'pectoral') {
+        chCode = cosY > 0 ? 47 : 92;
+      } else {
+        chCode = getShadingChar(light, nx, ny, nz, cosY);
+      }
+
+      const [r, g, b] = isShark
+        ? getSharkColor(c.species, u, ly / H, lz / W, part, light)
+        : getFishColor(c.species, u, ly / H, lz / W, part, light);
+
+      plot(col, row, worldZ, chCode, r, g, b);
+    };
+
+    // 1. Main 3D Fusiform Body (u from 0 = snout to 0.82 = tail peduncle)
+    for (let iu = 0; iu <= uSteps; iu++) {
+      const u = (iu / uSteps) * 0.82;
+      const lx = (0.5 - u) * L;
+      const env = isShark ? Math.pow(u, 1.55) : 0.06 + 0.94 * Math.pow(u, 1.32);
+      const lat = env * waveAmp * Math.sin(u * waveFreq - c.swimPhase);
+
+      // Profile radius along u
+      let ry, rz;
+      if (isShark) {
+        // Sleek tapered snout -> thick torso at u=0.3 -> narrow peduncle at u=0.82
+        ry =
+          u < 0.3
+            ? H * Math.pow(Math.sin((u / 0.3) * (Math.PI / 2)), 0.72)
+            : H * (0.22 + 0.78 * Math.pow(Math.cos(((u - 0.3) / 0.52) * (Math.PI / 2)), 0.85));
+        rz =
+          u < 0.3
+            ? W * Math.pow(Math.sin((u / 0.3) * (Math.PI / 2)), 0.75)
+            : W * (0.14 + 0.86 * Math.pow(Math.cos(((u - 0.3) / 0.52) * (Math.PI / 2)), 0.9));
+
+        // Hammerhead T-cephalofoil flare at snout!
+        if (isHammer && u >= 0.02 && u <= 0.11) {
+          const flare = Math.sin(((u - 0.02) / 0.09) * Math.PI);
+          rz = Math.max(rz, W * (1.2 + 1.45 * flare));
+          ry *= 0.72;
+        }
+      } else if (isAngel) {
+        // Tall diamond body
+        const profile = Math.sin(Math.pow(u / 0.82, 0.8) * Math.PI);
+        ry = H * (0.14 + 0.86 * profile);
+        rz = W * (0.15 + 0.85 * profile);
+      } else {
+        // Rounded reef fish
+        const profile = Math.sin(Math.pow(u / 0.82, 0.72) * Math.PI);
+        ry = H * (0.18 + 0.82 * profile);
+        rz = W * (0.18 + 0.82 * profile);
+      }
+
+      for (let iv = 0; iv < vSteps; iv++) {
+        const phi = (iv / vSteps) * Math.PI * 2;
+        const sinPhi = Math.sin(phi);
+        const cosPhi = Math.cos(phi);
+        const ly = ry * sinPhi;
+        const lz = rz * cosPhi;
+
+        let part = 'body';
+        // Eyes
+        if (isHammer) {
+          if (u >= 0.05 && u <= 0.09 && Math.abs(cosPhi) > 0.85 && Math.abs(sinPhi) < 0.45) {
+            part = 'eye';
+          }
+        } else if (u >= 0.09 && u <= 0.16 && sinPhi > 0.05 && sinPhi < 0.55 && Math.abs(cosPhi) > 0.65) {
+          part = 'eye';
+        }
+        // Shark gill slits
+        if (isShark && u >= 0.21 && u <= 0.29 && Math.abs(sinPhi) < 0.45 && Math.abs(cosPhi) > 0.72) {
+          if (Math.floor(u * 45) % 2 === 0) part = 'gill';
+        }
+
+        projectPoint(lx, ly, lz, lat, -0.15 * (1 - u), sinPhi, cosPhi, part, u);
+      }
+    }
+
+    // 2. Dorsal Fin (swept triangle on the back)
+    const dorsalStart = isShark ? 0.34 : isAngel ? 0.28 : 0.32;
+    const dorsalEnd = isShark ? 0.54 : isAngel ? 0.72 : 0.64;
+    const dorsalPeakH = isShark ? H * 1.15 : isAngel ? H * 0.92 : H * 0.48;
+    const dSteps = isShark ? 10 : 7;
+    for (let id = 0; id <= dSteps; id++) {
+      const f = id / dSteps;
+      const u = lerp(dorsalStart, dorsalEnd, f);
+      const lx = (0.5 - u) * L;
+      const env = isShark ? Math.pow(u, 1.55) : 0.06 + 0.94 * Math.pow(u, 1.32);
+      const lat = env * waveAmp * Math.sin(u * waveFreq - c.swimPhase);
+
+      const baseY = H * 0.72;
+      // Swept triangular blade
+      const finH = dorsalPeakH * Math.sin(Math.pow(f, 0.75) * Math.PI);
+      const hSteps = Math.max(2, Math.ceil(finH * baseScale * 2.4));
+      for (let ih = 1; ih <= hSteps; ih++) {
+        const ly = baseY + (ih / hSteps) * finH;
+        projectPoint(lx - f * 0.4, ly, 0, lat, 0, 0.5, 0.6, 'dorsal', u);
+      }
+    }
+
+    // 3. Pectoral Fins (extend outward in ±lz!)
+    const pecU = isShark ? 0.28 : 0.3;
+    const pecSpan = isShark ? W * 2.1 : W * 1.25;
+    const pecSteps = isShark ? 8 : 5;
+    for (const side of [-1, 1]) {
+      for (let ip = 1; ip <= pecSteps; ip++) {
+        const pf = ip / pecSteps;
+        const u = pecU + pf * 0.14;
+        const lx = (0.5 - u) * L;
+        const env = isShark ? Math.pow(u, 1.55) : 0.06 + 0.94 * Math.pow(u, 1.32);
+        const lat = env * waveAmp * Math.sin(u * waveFreq - c.swimPhase);
+        const ly = -H * (0.35 + pf * 0.35);
+        const lz = side * (W * 0.65 + pf * pecSpan);
+        projectPoint(lx, ly, lz, lat, 0, 0.4, side * 0.6, 'pectoral', u);
+      }
+    }
+
+    // 4. Caudal (Tail) Fin (u from 0.80 to 1.0)
+    const tSteps = isShark ? 10 : 7;
+    for (let it = 0; it <= tSteps; it++) {
+      const tf = it / tSteps;
+      const u = lerp(0.8, 1.0, tf);
+      const lx = (0.5 - u) * L;
+      const env = isShark ? Math.pow(u, 1.55) : 0.06 + 0.94 * Math.pow(u, 1.32);
+      const lat = env * waveAmp * Math.sin(u * waveFreq - c.swimPhase);
+
+      const upperReach = isShark ? H * (0.35 + tf * 1.15) : H * (0.28 + tf * 0.72);
+      const lowerReach = isShark ? H * (0.32 + tf * 0.68) : H * (0.28 + tf * 0.72);
+      const ySteps = Math.max(4, Math.ceil((upperReach + lowerReach) * baseScale * 1.8));
+      for (let iy = 0; iy <= ySteps; iy++) {
+        const yf = iy / ySteps;
+        const ly = lerp(-lowerReach, upperReach, yf);
+        // Fork notch in trailing edge of tail
+        const distCenter = Math.abs(yf - 0.44);
+        if (tf > 0.65 && distCenter < (tf - 0.62) * 0.95) continue;
+        projectPoint(lx, ly, 0, lat, -0.2, 0.2, 0.75, 'tail', u);
+      }
+    }
+
+    // 5. Bioluminescent illicium lure for lanternfish
+    if (c.species === 'lanternfish') {
+      const lureLx = 0.56 * L;
+      const lureLy = H * 0.42 + Math.sin(time * 3.1 + c.swimPhase) * 0.14;
+      const wx = lureLx * cosY;
+      const wz = lureLx * sinY;
+      const worldZ = c.z + wz * 0.016 + 0.008;
+      const scale = 0.44 + 0.68 * clamp(worldZ, 0.08, 1.15);
+      const col = Math.round(c.x / charAspect + (wx * scale) / charAspect);
+      const row = Math.round(c.y - lureLy * scale);
+      const glow = 0.78 + 0.22 * Math.sin(time * 4.5 + c.swimPhase);
+      plot(col, row, worldZ, 42, 125 * glow, 249 * glow, 255 * glow, activeNightFactor > 0.25);
+    }
+  }
+
+  // Graceful Manta Ray 3D parametric renderer with undulating delta wings
+  function renderManta3D(c) {
+    const cosY = Math.cos(c.yaw);
+    const sinY = Math.sin(c.yaw);
+    const cosP = Math.cos(c.pitch);
+    const sinP = Math.sin(c.pitch);
+    const L = c.length;
+    const span = c.thickness; // half-wingspan
+    const baseScale = 0.44 + 0.68 * clamp(c.z, 0.08, 1.15);
+
+    const uSteps = Math.max(14, Math.ceil(L * baseScale * 2.1));
+    const wSteps = Math.max(14, Math.ceil(span * baseScale * 2.8));
+
+    for (let iu = 0; iu <= uSteps; iu++) {
+      const u = iu / uSteps;
+      const lx = (0.42 - u) * L;
+      // Diamond/delta wing span profile peaks around u = 0.34
+      const wingMax =
+        u < 0.34
+          ? span * Math.pow(Math.sin((u / 0.34) * (Math.PI / 2)), 0.75)
+          : u < 0.78
+          ? span * Math.max(0.06, Math.cos(((u - 0.34) / 0.44) * (Math.PI / 2)))
+          : span * 0.03;
+
+      for (let iw = -wSteps; iw <= wSteps; iw++) {
+        const wFrac = iw / wSteps;
+        const lz = wFrac * wingMax;
+        const absW = Math.abs(wFrac);
+
+        // Undulating graceful vertical bird-like wingbeat
+        const wingFlap =
+          Math.sin(c.swimPhase - absW * 2.2 - u * 1.4) * (0.25 + Math.pow(absW, 1.35) * 1.65);
+        const bodyThick = (1 - absW * 0.88) * Math.sin(clamp(u / 0.78, 0, 1) * Math.PI) * 0.75;
+
+        for (const side of [-1, 1]) {
+          if (side === -1 && absW > 0.65) continue;
+          const ly = wingFlap + side * bodyThick * 0.45;
+          const px0 = lx * cosP - ly * sinP;
+          const py0 = lx * sinP + ly * cosP;
+          const wx = px0 * cosY - lz * sinY;
+          const wz = px0 * sinY + lz * cosY;
+          const worldZ = c.z + wz * 0.015;
+          const scale = 0.44 + 0.68 * clamp(worldZ, 0.08, 1.15);
+
+          const col = Math.round(c.x / charAspect + (wx * scale) / charAspect);
+          const row = Math.round(c.y - py0 * scale + wz * scale * 0.12);
+          const light = clamp(0.45 + side * 0.32 + Math.cos(absW * 1.3) * 0.2, 0.15, 1.0);
+
+          let r, g, b;
+          if (side > 0) {
+            // Dorsal: deep indigo-slate with pale shoulder chevrons
+            const chevron = u > 0.18 && u < 0.35 && absW > 0.18 && absW < 0.48;
+            r = (chevron ? 148 : 38) * (0.58 + light * 0.55);
+            g = (chevron ? 172 : 56) * (0.58 + light * 0.55);
+            b = (chevron ? 204 : 88) * (0.58 + light * 0.55);
+          } else {
+            r = 220 * (0.65 + light * 0.35);
+            g = 232 * (0.65 + light * 0.35);
+            b = 244 * (0.65 + light * 0.35);
+          }
+
+          let ch = getShadingChar(light, 0, side, 0.3, cosY);
+          if (u > 0.78) ch = 45; // '-' slender whip tail
+          else if (u < 0.08 && absW > 0.5 && absW < 0.9) ch = cosY > 0 ? 62 : 60; // cephalic horns
+
+          plot(col, row, worldZ, ch, r, g, b);
+        }
+      }
+    }
+  }
+
+  // Graceful Sea Turtle 3D parametric renderer
+  function renderTurtle3D(c) {
+    const cosY = Math.cos(c.yaw);
+    const sinY = Math.sin(c.yaw);
+    const cosP = Math.cos(c.pitch);
+    const sinP = Math.sin(c.pitch);
+    const L = c.length;
+    const H = c.height;
+    const W = c.thickness;
+    const baseScale = 0.44 + 0.68 * clamp(c.z, 0.08, 1.15);
+
+    const plotLocal = (lx, ly, lz, ch, r, g, b) => {
+      const px0 = lx * cosP - ly * sinP;
+      const py0 = lx * sinP + ly * cosP;
+      const wx = px0 * cosY - lz * sinY;
+      const wz = px0 * sinY + lz * cosY;
+      const worldZ = c.z + wz * 0.016;
+      const scale = 0.44 + 0.68 * clamp(worldZ, 0.08, 1.15);
+      const col = Math.round(c.x / charAspect + (wx * scale) / charAspect);
+      const row = Math.round(c.y - py0 * scale + wz * scale * 0.12);
+      plot(col, row, worldZ, ch, r, g, b);
+    };
+
+    // 1. Domed carapace & plastron (u from 0.22 to 0.85)
+    const uSteps = Math.max(12, Math.ceil(L * baseScale * 1.9));
+    const vSteps = Math.max(10, Math.ceil(H * baseScale * 4.5));
+    for (let iu = 0; iu <= uSteps; iu++) {
+      const u = lerp(0.22, 0.86, iu / uSteps);
+      const lx = (0.5 - u) * L;
+      const dome = Math.sin(((u - 0.22) / 0.64) * Math.PI);
+      const ry = H * 0.72 * dome;
+      const rz = W * 0.78 * dome;
+
+      for (let iv = 0; iv < vSteps; iv++) {
+        const phi = (iv / vSteps) * Math.PI * 2;
+        const sinPhi = Math.sin(phi);
+        const cosPhi = Math.cos(phi);
+        const ly = sinPhi > 0 ? ry * sinPhi : ry * 0.32 * sinPhi;
+        const lz = rz * cosPhi;
+        const light = clamp(0.45 + sinPhi * 0.36 + cosPhi * 0.24, 0.15, 1.0);
+        const scute = (Math.floor(u * 14) + Math.floor((phi + 3.14) * 2.2)) % 2 === 0;
+        const r = (sinPhi > -0.1 ? (scute ? 78 : 168) : 212) * (0.58 + light * 0.5);
+        const g = (sinPhi > -0.1 ? (scute ? 128 : 142) : 196) * (0.58 + light * 0.5);
+        const b = (sinPhi > -0.1 ? (scute ? 74 : 68) : 134) * (0.58 + light * 0.5);
+        const ch = sinPhi > 0.25 ? (scute ? 64 : 35) : getShadingChar(light, 0, sinPhi, cosPhi, cosY);
+        plotLocal(lx, ly, lz, ch, r, g, b);
+      }
+    }
+
+    // 2. Outstretched head (u from 0.0 to 0.22)
+    for (let iu = 0; iu < 6; iu++) {
+      const u = (iu / 6) * 0.22;
+      const lx = (0.5 - u) * L;
+      const headR = 0.48 * Math.sin(clamp(u / 0.22, 0.15, 1) * Math.PI);
+      for (let iv = 0; iv < 8; iv++) {
+        const phi = (iv / 8) * Math.PI * 2;
+        const isEye = iu === 2 && Math.abs(Math.cos(phi)) > 0.7 && Math.sin(phi) > 0;
+        plotLocal(
+          lx,
+          headR * Math.sin(phi) + 0.15,
+          headR * Math.cos(phi),
+          isEye ? 64 : 111,
+          isEye ? 250 : 98,
+          isEye ? 250 : 146,
+          isEye ? 255 : 92
+        );
+      }
+    }
+
+    // 3. Flapping front & rear flippers
+    const flap = Math.sin(c.swimPhase);
+    for (const side of [-1, 1]) {
+      for (let ip = 1; ip <= 7; ip++) {
+        const pf = ip / 7;
+        const lx = (0.5 - (0.31 + pf * 0.16)) * L;
+        const ly = -0.15 + pf * flap * 1.15;
+        const lz = side * (W * 0.62 + pf * W * 1.05);
+        plotLocal(lx, ly, lz, cosY > 0 ? 47 : 92, 92, 142, 88);
+      }
+      for (let ip = 1; ip <= 4; ip++) {
+        const pf = ip / 4;
+        const lx = (0.5 - (0.78 + pf * 0.12)) * L;
+        const ly = -0.25 - pf * flap * 0.45;
+        const lz = side * (W * 0.35 + pf * W * 0.45);
+        plotLocal(lx, ly, lz, 61, 84, 130, 82);
+      }
+    }
+  }
+
+  // =========================================================================
+  // RARE RANDOM CREATURES (Red Crab, Spider Crab, Octopus, Moray Eel)
+  // =========================================================================
+  function plotAsciiSegment(c0, r0, c1, r1, z, r, g, b, fallbackCh = null) {
+    const dc = c1 - c0;
+    const dr = r1 - r0;
+    const steps = Math.max(1, Math.max(Math.abs(dc), Math.abs(dr)));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const c = Math.round(c0 + dc * t);
+      const row = Math.round(r0 + dr * t);
+      let ch = fallbackCh;
+      if (!ch) {
+        if (Math.abs(dc) > Math.abs(dr) * 1.8) ch = 45; // '-'
+        else if (Math.abs(dr) > Math.abs(dc) * 1.8) ch = 124; // '|'
+        else ch = dc * dr > 0 ? 92 : 47; // '\' or '/'
+      }
+      plot(c, row, z, ch, r, g, b);
+    }
+  }
+
+  function renderRedCrab(c) {
+    const centerCol = Math.round(c.x / charAspect);
+    const groundR = Math.round(seabedRowAt(centerCol, c.z));
+    const bodyRow = groundR - 1;
+    const halfW = Math.max(3, Math.round(1.9 / charAspect));
+
+    // Raised eye stalks
+    const eyeBounce = Math.sin(c.animPhase * 1.8) > 0.7 ? -1 : 0;
+    plot(centerCol - 1, bodyRow - 2 + eyeBounce, c.z + 0.01, 111, 248, 248, 248); // 'o'
+    plot(centerCol + 1, bodyRow - 2 + eyeBounce, c.z + 0.01, 111, 248, 248, 248);
+
+    // Rounded crimson carapace (2 rows)
+    for (let dc = -halfW; dc <= halfW; dc++) {
+      const norm = Math.abs(dc) / halfW;
+      const chTop = norm > 0.75 ? (dc < 0 ? 47 : 92) : 95; // /___\
+      plot(centerCol + dc, bodyRow - 1, c.z + 0.005, chTop, 238, 66, 52);
+
+      const chMid = norm > 0.85 ? (dc < 0 ? 40 : 41) : Math.abs(dc) % 2 === 0 ? 35 : 64; // (#@#)
+      plot(centerCol + dc, bodyRow, c.z + 0.008, chMid, 218, 48, 38);
+    }
+
+    // Snapping front pincers
+    const snap = Math.sin(c.animPhase * 3.1) > 0.45;
+    for (const side of [-1, 1]) {
+      const clawCol = centerCol + side * (halfW + 1);
+      const clawRow = bodyRow - (snap ? 2 : 1);
+      plot(clawCol, clawRow, c.z + 0.012, side < 0 ? 40 : 41, 250, 96, 68);
+      plot(clawCol + side, clawRow, c.z + 0.012, snap ? 86 : 111, 252, 128, 86); // 'V' or 'o'
+      if (snap) {
+        plot(clawCol, clawRow + 1, c.z + 0.01, side < 0 ? 92 : 47, 220, 56, 44);
+      }
+    }
+
+    // 6 sideways scuttling walking legs
+    for (const side of [-1, 1]) {
+      for (let leg = 0; leg < 3; leg++) {
+        const lift = c.paused ? 0 : Math.max(0, Math.sin(c.walkPhase + leg * 2.1 + (side > 0 ? 0 : Math.PI))) * 0.9;
+        const hipCol = centerCol + side * (halfW - 1 + Math.floor(leg * 0.5));
+        const footCol = centerCol + side * (halfW + 1 + leg);
+        const footRow = Math.round(seabedRowAt(footCol, c.z) - lift);
+        plot(hipCol + side, bodyRow, c.z, side < 0 ? 47 : 92, 198, 42, 34);
+        plot(footCol, footRow, c.z, side < 0 ? 47 : 92, 184, 38, 30);
+      }
+    }
+  }
+
+  function renderSpiderCrab(c) {
+    const centerCol = Math.round(c.x / charAspect);
+    const groundR = Math.round(seabedRowAt(centerCol, c.z));
+    const bodyRow = groundR - 3;
+
+    // Compact spiny pear-shaped carapace raised above seabed
+    const bodyArt = [
+      { dr: -1, str: '.^.', r: 196, g: 122, b: 78 },
+      { dr: 0, str: '<#@#>', r: 182, g: 102, b: 64 },
+      { dr: 1, str: '\\:%:/', r: 152, g: 84, b: 54 },
+    ];
+    for (const rowArt of bodyArt) {
+      const startC = centerCol - Math.floor(rowArt.str.length / 2);
+      for (let i = 0; i < rowArt.str.length; i++) {
+        plot(startC + i, bodyRow + rowArt.dr, c.z + 0.01, rowArt.str.charCodeAt(i), rowArt.r, rowArt.g, rowArt.b);
+      }
+    }
+    // Tiny front eyes
+    plot(centerCol - 1, bodyRow - 1, c.z + 0.014, 58, 244, 232, 198);
+    plot(centerCol + 1, bodyRow - 1, c.z + 0.014, 58, 244, 232, 198);
+
+    // 8 long, jointed spidery legs spanning wide across the seabed
+    const legSpans = [2.2, 3.4, 4.5, 5.4];
+    for (const side of [-1, 1]) {
+      for (let li = 0; li < legSpans.length; li++) {
+        const stride = c.paused ? 0 : Math.sin(c.walkPhase + li * 1.75 + (side > 0 ? 0 : Math.PI));
+        const lift = Math.max(0, stride) * 1.1;
+        const swing = c.paused ? 0 : Math.cos(c.walkPhase + li * 1.75) * 0.7;
+
+        const hipCol = centerCol + side * 2;
+        const hipRow = bodyRow + (li > 1 ? 1 : 0);
+
+        const kneeSpan = Math.round((legSpans[li] * 0.62) / charAspect);
+        const kneeCol = centerCol + side * kneeSpan + Math.round(swing * 0.5);
+        const kneeRow = bodyRow - 1 - (li % 2) - Math.round(lift * 0.5);
+
+        const footSpan = Math.round(legSpans[li] / charAspect);
+        const footCol = centerCol + side * footSpan + Math.round(swing);
+        const footRow = Math.round(seabedRowAt(footCol, c.z) - lift);
+
+        const shade = 0.85 + (li % 2) * 0.14;
+        plotAsciiSegment(hipCol, hipRow, kneeCol, kneeRow, c.z - 0.005, 174 * shade, 98 * shade, 62 * shade);
+        plotAsciiSegment(kneeCol, kneeRow, footCol, footRow, c.z - 0.005, 152 * shade, 82 * shade, 52 * shade);
+      }
+    }
+  }
+
+  function renderOctopus3D(c) {
+    const cosY = Math.cos(c.yaw);
+    const sinY = Math.sin(c.yaw);
+    const baseScale = 0.48 + 0.65 * clamp(c.z, 0.15, 1.1);
+    const jet = Math.sin(c.swimPhase);
+    const squash = 1 - jet * 0.16;
+
+    // 1. Bulbous 3D mantle/head (proportionately larger than spider crab)
+    const headR = 1.65 * squash;
+    const headLen = 2.65 / squash;
+    const uSteps = 10;
+    const vSteps = 14;
+    const shiftPulse = 0.5 + 0.5 * Math.sin(time * 1.4 + c.swimPhase * 0.3);
+    const baseR = lerp(196, 224, shiftPulse);
+    const baseG = lerp(74, 118, shiftPulse);
+    const baseB = lerp(88, 72, shiftPulse);
+
+    for (let iu = 0; iu <= uSteps; iu++) {
+      const u = iu / uSteps; // 0 = eye/collar base, 1 = leading bulbous crown tip
+      const lx = u * headLen;
+      const profile = Math.sin(Math.pow(u, 0.68) * Math.PI * 0.92 + 0.22);
+      const ry = headR * profile;
+      const rz = headR * 0.92 * profile;
+
+      for (let iv = 0; iv < vSteps; iv++) {
+        const phi = (iv / vSteps) * Math.PI * 2;
+        const sinPhi = Math.sin(phi);
+        const cosPhi = Math.cos(phi);
+        const ly = ry * sinPhi + 0.35;
+        const lz = rz * cosPhi;
+
+        const wx = lx * cosY - lz * sinY;
+        const wz = lx * sinY + lz * cosY;
+        const worldZ = c.z + wz * 0.016;
+        const s = 0.48 + 0.65 * clamp(worldZ, 0.15, 1.1);
+        const col = Math.round(c.x / charAspect + (wx * s) / charAspect);
+        const row = Math.round(c.y - ly * s + wz * s * 0.12);
+
+        const isEye = u >= 0.12 && u <= 0.32 && sinPhi > -0.15 && sinPhi < 0.45 && Math.abs(cosPhi) > 0.72;
+        const light = clamp(0.42 + sinPhi * 0.34 + cosPhi * 0.28, 0.15, 1.0);
+        if (isEye) {
+          plot(col, row, worldZ + 0.006, 79, 250, 238, 172); // 'O' golden octopus eye
+        } else {
+          const spot = ((iu * 5 + iv * 3) % 7 === 0) ? 1.18 : 1.0;
+          const ch = getShadingChar(light, 0, sinPhi, cosPhi, cosY);
+          plot(col, row, worldZ, ch, baseR * (0.55 + light * 0.55) * spot, baseG * (0.55 + light * 0.55), baseB * (0.55 + light * 0.55));
+        }
+      }
+    }
+
+    // 2. 8 fluid 3D undulating tentacles trailing behind/below
+    const armCount = 8;
+    const armLen = 6.2;
+    const armSteps = Math.max(10, Math.ceil(armLen * baseScale * 1.9));
+    for (let ai = 0; ai < armCount; ai++) {
+      const spreadFrac = (ai / (armCount - 1)) * 2 - 1; // -1 .. 1
+      const armOffsetZ = spreadFrac * 1.35;
+      const armOffsetY = -0.3 - Math.abs(spreadFrac) * 0.35 + ((ai % 2) * 0.45 - 0.2);
+
+      for (let k = 1; k <= armSteps; k++) {
+        const f = k / armSteps;
+        const wave = Math.sin(c.swimPhase - f * 4.4 + ai * 0.9) * (0.35 + f * 1.35);
+        const drape = -f * 1.15 * (1 - Math.max(0, jet) * 0.45);
+        const lx = -f * armLen;
+        const ly = armOffsetY + drape + wave * 0.65;
+        const lz = armOffsetZ * (1 + f * 0.45) + Math.cos(c.swimPhase * 0.8 - f * 3.5 + ai) * 0.55 * f;
+
+        const wx = lx * cosY - lz * sinY;
+        const wz = lx * sinY + lz * cosY;
+        const worldZ = c.z + wz * 0.016;
+        const s = 0.48 + 0.65 * clamp(worldZ, 0.15, 1.1);
+        const col = Math.round(c.x / charAspect + (wx * s) / charAspect);
+        const row = Math.round(c.y - ly * s + wz * s * 0.12);
+
+        const isSucker = k % 3 === 0 && f < 0.82;
+        const ch = f > 0.85 ? 46 : isSucker ? 111 : f < 0.35 ? 35 : 126; // '#', '~', 'o', '.'
+        const fade = 1 - f * 0.28;
+        const r = isSucker ? 245 : baseR * fade;
+        const g = isSucker ? 195 : baseG * fade;
+        const b = isSucker ? 185 : baseB * fade;
+        plot(col, row, worldZ, ch, r, g, b);
+      }
+    }
+  }
+
+  function renderMorayEel(c) {
+    if (c.extension <= 0.04) return;
+    const totalLen = 11.0;
+    const visLen = totalLen * c.extension;
+    const steps = Math.max(14, Math.ceil(visLen * 2.5));
+    const dir = c.dir; // 1 = emerging right, -1 = emerging left
+
+    for (let i = 0; i <= steps; i++) {
+      const f = i / steps; // 0 = tip of snout, 1 = root inside crevice
+      const distOut = (1 - f) * visLen;
+      const swayY = Math.sin(f * 5.2 - time * 3.1 + c.phase) * 0.72 * (1 - f * 0.75);
+      const swayZ = Math.cos(f * 4.0 - time * 2.4 + c.phase) * 0.04;
+
+      const wx = c.x + dir * distOut;
+      const wy = c.y - distOut * 0.22 + swayY;
+      // Smoothly emerge forward in front of the rock crevice and foreground flora, while tail stays hidden behind anchorZ!
+      const wz = lerp(Math.max(c.anchorZ + 0.055, 0.85), c.anchorZ - 0.035, Math.pow(f, 1.35)) + swayZ;
+
+      const col = Math.round(wx / charAspect);
+      const centerRow = Math.round(wy);
+      const thick = f < 0.14 ? 0.85 : 1.0 - f * 0.25;
+      const mottle = ((Math.floor(f * 18) + (i % 2)) % 3 === 0) ? 1.2 : 0.9;
+
+      // Dorsal fin crest
+      plot(col, centerRow - 1, wz, 126, 178 * mottle, 206 * mottle, 72);
+
+      // Cylindrical olive-emerald body
+      const rowsSpan = thick > 0.7 ? 1 : 0;
+      for (let dr = 0; dr <= rowsSpan; dr++) {
+        const ch = f < 0.08 ? (dir > 0 ? 62 : 60) : dr === 0 ? 35 : 61;
+        plot(col, centerRow + dr, wz, ch, 84 * mottle, 146 * mottle, 66);
+      }
+
+      // Head: fierce yellow eye & breathing jaws
+      if (i === 2) {
+        plot(col, centerRow, wz + 0.01, 64, 252, 224, 72); // '@' yellow moray eye
+      }
+      if (i === 0) {
+        const mouthOpen = Math.sin(time * 2.6 + c.phase) > 0.25;
+        if (mouthOpen) {
+          plot(col + dir, centerRow - 1, wz + 0.01, dir > 0 ? 47 : 92, 118, 172, 82);
+          plot(col + dir, centerRow + 1, wz + 0.01, dir > 0 ? 92 : 47, 118, 172, 82);
+        } else {
+          plot(col + dir, centerRow, wz + 0.01, dir > 0 ? 62 : 60, 118, 172, 82);
+        }
+      }
+    }
+  }
+
+  function renderStarfish(c) {
+    const centerCol = Math.round(c.x / charAspect);
+    const baseGround = seabedRowAt(centerCol, c.z);
+    const armR = 2.15;
+    const [cr, cg, cb] = c.color;
+
+    // Central disc resting on the seabed
+    for (let dc = -1; dc <= 1; dc++) {
+      const ch = dc === 0 ? 64 : 35; // '#' '@' '#'
+      plot(centerCol + dc, Math.round(baseGround - 0.4), c.z + 0.012, ch, cr * 1.05, cg * 1.05, cb * 1.05);
+    }
+
+    // 5 foreshortened radial arms hugging the sand dunes
+    for (let k = 0; k < 5; k++) {
+      const ang = c.rot + k * ((Math.PI * 2) / 5);
+      const cosA = Math.cos(ang);
+      const sinA = Math.sin(ang);
+      const armFlex = Math.sin(c.walkPhase + k * 1.35) * 0.22;
+
+      for (let s = 1; s <= 5; s++) {
+        const f = s / 5;
+        const lx = cosA * armR * f;
+        const lz = sinA * armR * f;
+        const col = Math.round(c.x / charAspect + lx / charAspect);
+        const duneR = seabedRowAt(col, c.z);
+        const row = Math.round(duneR + lz * 0.42 - 0.4 + armFlex * f);
+        const worldZ = c.z + lz * 0.012 + (s === 5 ? 0.002 : 0.008);
+
+        const ch = s <= 2 ? 35 : s <= 4 ? 42 : 46; // '#', '*', '.'
+        const shade = 1.05 - f * 0.22;
+        plot(col, row, worldZ, ch, cr * shade, cg * shade, cb * shade);
+
+        // Thicken inner arm base so the star reads crisply
+        if (s === 2) {
+          plot(col, row - 1, worldZ - 0.002, 42, cr * 0.92, cg * 0.92, cb * 0.92);
+        }
+      }
+    }
+  }
+
+  function spawnRareCreature(forcedKind = null) {
+    const pool = ['crab', 'spider_crab', 'octopus', 'moray', 'starfish'];
+    const filtered = lastRareKind ? pool.filter((k) => k !== lastRareKind) : pool;
+    const kind = forcedKind || filtered[Math.floor(Math.random() * filtered.length)];
+    lastRareKind = kind;
+
+    if (kind === 'crab' || kind === 'spider_crab') {
+      const fromLeft = Math.random() < 0.5;
+      const z = kind === 'crab' ? rand(0.56, 0.88) : rand(0.46, 0.82);
+      const startX = fromLeft ? -4 : worldW + 4;
+      const col = Math.round(startX / charAspect);
+      rareCreatures.push({
+        kind,
+        x: startX,
+        y: seabedRowAt(clamp(col, 0, cols - 1), z),
+        z,
+        dir: fromLeft ? 1 : -1,
+        speed: kind === 'crab' ? rand(2.3, 3.2) : rand(1.4, 2.0),
+        walkPhase: rand(0, Math.PI * 2),
+        animPhase: rand(0, Math.PI * 2),
+        pauseTimer: rand(2.0, 5.0),
+        paused: false,
+        life: 0,
+        maxLife: rand(18, 28),
+      });
+    } else if (kind === 'octopus') {
+      const fromLeft = Math.random() < 0.5;
+      const yaw = fromLeft ? rand(-0.25, 0.25) : Math.PI + rand(-0.25, 0.25);
+      rareCreatures.push({
+        kind: 'octopus',
+        x: fromLeft ? -6 : worldW + 6,
+        y: rand(worldH * 0.45, worldH * 0.72),
+        z: rand(0.44, 0.78),
+        yaw,
+        targetYaw: yaw,
+        speed: 2.6,
+        baseSpeed: 2.6,
+        swimPhase: rand(0, Math.PI * 2),
+        turnTimer: rand(2.5, 5.0),
+        life: 0,
+        maxLife: rand(20, 30),
+        departing: false,
+      });
+    } else if (kind === 'moray') {
+      // Pick a hiding crevice from natural seabed rocks (preferring mid/foreground rocks)
+      let anchorFrac = rand(0.18, 0.82);
+      let anchorZ = 0.55;
+      if (rocks.length > 0) {
+        const frontRocks = rocks.filter((r) => r.z >= 0.45);
+        const rockPool = frontRocks.length > 0 ? frontRocks : rocks;
+        const rk = rockPool[Math.floor(Math.random() * rockPool.length)];
+        anchorFrac = clamp(rk.col / Math.max(1, cols), 0.12, 0.88);
+        anchorZ = rk.z;
+      }
+      const anchorCol = Math.round(anchorFrac * cols);
+      rareCreatures.push({
+        kind: 'moray',
+        anchorFrac,
+        anchorZ,
+        x: anchorFrac * worldW,
+        y: seabedRowAt(anchorCol, anchorZ) - 1.2,
+        z: anchorZ,
+        dir: anchorFrac < 0.5 ? 1 : -1,
+        phase: rand(0, Math.PI * 2),
+        extension: 0.05,
+        state: 'emerging',
+        holdTimer: rand(7.0, 13.0),
+      });
+    } else if (kind === 'starfish') {
+      const fromLeft = Math.random() < 0.5;
+      const z = rand(0.56, 0.88);
+      const startX = fromLeft ? -3.5 : worldW + 3.5;
+      const palettes = [
+        [244, 102, 54],  // coral vermilion
+        [238, 168, 52],  // golden amber
+        [232, 92, 138],  // reef rose
+      ];
+      rareCreatures.push({
+        kind: 'starfish',
+        x: startX,
+        y: seabedRowAt(clamp(Math.round(startX / charAspect), 0, cols - 1), z),
+        z,
+        dir: fromLeft ? 1 : -1,
+        speed: rand(0.6, 0.92),
+        rot: rand(0, Math.PI * 2),
+        walkPhase: rand(0, Math.PI * 2),
+        color: palettes[Math.floor(Math.random() * palettes.length)],
+        life: 0,
+        maxLife: rand(24, 38),
+      });
+    }
+  }
+
+  function updateRareCreatures(dt) {
+    rareSpawnTimer -= dt;
+    if (rareSpawnTimer <= 0) {
+      if (rareCreatures.length < 2) {
+        spawnRareCreature();
+      }
+      rareSpawnTimer = rand(14, 28);
+    }
+
+    for (let i = rareCreatures.length - 1; i >= 0; i--) {
+      const rc = rareCreatures[i];
+
+      if (rc.kind === 'crab' || rc.kind === 'spider_crab') {
+        rc.life += dt;
+        rc.animPhase += dt;
+        rc.pauseTimer -= dt;
+        if (rc.pauseTimer <= 0) {
+          rc.paused = !rc.paused;
+          rc.pauseTimer = rc.paused ? rand(1.1, 2.4) : rand(3.2, 6.2);
+          if (!rc.paused && rc.life < rc.maxLife * 0.6 && Math.random() < 0.25) {
+            rc.dir *= -1;
+          }
+        }
+        if (!rc.paused) {
+          rc.x += rc.dir * rc.speed * dt;
+          rc.walkPhase += dt * (rc.kind === 'crab' ? 11.5 : 6.2);
+        }
+        if ((rc.dir > 0 && rc.x > worldW + 7) || (rc.dir < 0 && rc.x < -7) || rc.life > rc.maxLife + 12) {
+          rareCreatures.splice(i, 1);
+        }
+      } else if (rc.kind === 'octopus') {
+        rc.life += dt;
+        rc.turnTimer -= dt;
+        if (rc.life > rc.maxLife) rc.departing = true;
+
+        if (!rc.departing) {
+          if (rc.turnTimer <= 0) {
+            rc.turnTimer = rand(2.5, 5.0);
+            rc.targetYaw = wrapAngle(rc.yaw + rand(-0.9, 0.9));
+          }
+          if (rc.x < 10) rc.targetYaw = lerpAngle(rc.targetYaw, rand(-0.3, 0.3), 0.2);
+          else if (rc.x > worldW - 10) rc.targetYaw = lerpAngle(rc.targetYaw, Math.PI + rand(-0.3, 0.3), 0.2);
+        } else {
+          rc.targetYaw = rc.x > worldW * 0.5 ? 0 : Math.PI;
+        }
+
+        rc.yaw = lerpAngle(rc.yaw, rc.targetYaw, dt * 1.4);
+        rc.swimPhase += dt * 2.5;
+        // Jet propulsion speed burst on mantle contraction
+        const jetBurst = 0.65 + 0.75 * Math.max(0, Math.sin(rc.swimPhase));
+        rc.speed = lerp(rc.speed, rc.baseSpeed * jetBurst, dt * 3.0);
+
+        rc.x += Math.cos(rc.yaw) * rc.speed * dt;
+        rc.y += Math.sin(time * 0.9 + rc.swimPhase * 0.2) * 0.85 * dt;
+        rc.y = clamp(rc.y, worldH * 0.28, worldH - 6.5);
+        rc.z = clamp(rc.z + Math.sin(rc.yaw) * rc.speed * dt * 0.015, 0.35, 0.86);
+
+        if (rc.departing && (rc.x < -10 || rc.x > worldW + 10)) {
+          rareCreatures.splice(i, 1);
+        }
+      } else if (rc.kind === 'moray') {
+        if (rc.state === 'emerging') {
+          rc.extension += dt * 0.28;
+          if (rc.extension >= 1) {
+            rc.extension = 1;
+            rc.state = 'peeking';
+          }
+        } else if (rc.state === 'peeking') {
+          rc.holdTimer -= dt;
+          if (rc.holdTimer <= 0) {
+            rc.state = 'retreating';
+          }
+        } else if (rc.state === 'retreating') {
+          rc.extension -= dt * 0.26;
+          if (rc.extension <= 0.02) {
+            rareCreatures.splice(i, 1);
+          }
+        }
+      } else if (rc.kind === 'starfish') {
+        rc.life += dt;
+        rc.x += rc.dir * rc.speed * dt;
+        rc.rot += rc.dir * dt * 0.09;
+        rc.walkPhase += dt * 1.85;
+        if ((rc.dir > 0 && rc.x > worldW + 6) || (rc.dir < 0 && rc.x < -6) || rc.life > rc.maxLife + 16) {
+          rareCreatures.splice(i, 1);
+        }
+      }
+    }
+  }
+
+  // Fast stylized 3D-undulating renderer for schooling boids
+  function renderBoid3D(b) {
+    const cosY = Math.cos(b.yaw);
+    const sinY = Math.sin(b.yaw);
+    const scale = 0.45 + 0.65 * clamp(b.z, 0.1, 1.0);
+    const L = b.length;
+    const steps = 6;
+    const waveAmp = 0.42;
+
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const lx = (0.5 - u) * L;
+      const lat = (0.1 + 0.9 * u * u) * waveAmp * Math.sin(u * 6.2 - b.swimPhase);
+      const wx = lx * cosY - lat * sinY;
+      const wz = lx * sinY + lat * cosY;
+      const worldZ = b.z + wz * 0.015;
+      const s = 0.45 + 0.65 * clamp(worldZ, 0.1, 1.0);
+
+      const col = Math.round(b.x / charAspect + (wx * s) / charAspect);
+      const row = Math.round(b.y - lx * Math.sin(b.pitch) * s + wz * s * 0.12);
+
+      let ch = 61; // '='
+      if (i === 0) ch = cosY >= 0 ? 62 : 60; // '>' or '<'
+      else if (i === 1) ch = 111; // 'o'
+      else if (i === steps) ch = cosY >= 0 ? 60 : 62;
+      else if (Math.abs(cosY) < 0.35) ch = 40; // '('
+
+      const bright = 0.75 + 0.25 * Math.sin(b.swimPhase - u * 3);
+      plot(col, row, worldZ, ch, b.hue[0] * bright, b.hue[1] * bright, b.hue[2] * bright);
+    }
+  }
+
+  // Bioluminescent Jellyfish renderer (delicate scale proportional to depth)
+  function renderJelly(j) {
+    if (!j.active) return;
+    const pulse = Math.sin(j.phase);
+    const scale = 0.58 + 0.44 * clamp(j.z, 0.2, 1.0);
+    const bellW = Math.max(2, Math.round(((1.75 - pulse * 0.38) * scale) / charAspect));
+    const centerCol = Math.round(j.x / charAspect);
+    const centerRow = Math.round(j.y);
+    const bioGlow = 1 + activeNightFactor * 0.28;
+    const [r, g, b] = [j.color[0] * bioGlow, j.color[1] * bioGlow, j.color[2] * bioGlow];
+    const skipFog = activeNightFactor > 0.42;
+
+    // Compact delicate translucent bell dome (2 rows)
+    for (let dr = -1; dr <= 0; dr++) {
+      const span = dr === -1 ? Math.max(1, Math.floor(bellW * 0.6)) : bellW;
+      for (let dc = -span; dc <= span; dc++) {
+        let ch = 126; // '~'
+        if (dr === -1) ch = dc === -span ? 47 : dc === span ? 92 : 94; // /^^\
+        else ch = dc === -span ? 40 : dc === span ? 41 : pulse > 0 ? 126 : 45; // (~~~)
+        plot(centerCol + dc, centerRow + dr, j.z, ch, r, g, b, skipFog);
+      }
+    }
+
+    // Trailing sinusoidal tentacles
+    const tentacleOffsets = [-1, 0, 1];
+    for (let ti = 0; ti < tentacleOffsets.length; ti++) {
+      const baseOff = Math.round(tentacleOffsets[ti] * Math.max(1, bellW * 0.55));
+      const len = ti === 1 ? 4 : 3;
+      for (let k = 1; k <= len; k++) {
+        const sway = Math.round(Math.sin(time * 2.2 - k * 0.75 + j.phase + ti) * 1.0);
+        const ch = k === len ? 46 : k % 2 === 0 ? 126 : 124; // '|', '~', '.'
+        const fade = 1 - k * 0.14;
+        plot(centerCol + baseOff + sway, centerRow + k, j.z - 0.01, ch, r * fade, g * fade, b * fade, skipFog);
+      }
+    }
+  }
+
+  // =========================================================================
+  // SCENERY RENDERERS (100% ASCII)
+  // =========================================================================
+  function renderSeabedAndRocks(T) {
+    // 2 natural seabed sand layers for clean ocean-floor depth + shimmering caustics
+    const layers = [
+      { z: 0.28, color: T.sandMid },
+      { z: 0.82, color: T.sandTop },
+    ];
+    const causticStrength = 1 - activeNightFactor * 0.72;
+    for (const L of layers) {
+      for (let c = 0; c < cols; c++) {
+        const topR = Math.round(seabedRowAt(c, L.z));
+        const wave = Math.sin(c * 0.19 - time * 1.65 + L.z * 5.2) * Math.cos(c * 0.11 + time * 1.15);
+        const caustic = L.z > 0.45 && wave > 0 ? wave * wave * 0.42 * causticStrength : 0;
+
+        for (let r = topR; r < rows; r++) {
+          let ch = 46; // '.'
+          if (r === topR) {
+            ch = (c * 7) % 5 === 0 ? 126 : 95; // '~' or '_'
+          } else {
+            const h = (c * 13 + r * 31) % 19;
+            if (h === 0) ch = 44; // ','
+            else if (h === 1) ch = 94; // '^'
+            else if (h === 2 && L.z > 0.7) ch = 111; // 'o' pebble
+            else if (h === 3 && L.z > 0.7) ch = 64; // '@' shell
+            else ch = 46;
+          }
+          const cMix = r === topR ? caustic : r === topR + 1 ? caustic * 0.5 : 0;
+          const sr = lerp(L.color[0], T.ray[0], cMix);
+          const sg = lerp(L.color[1], T.ray[1], cMix);
+          const sb = lerp(L.color[2], T.ray[2], cMix);
+          plot(c, r, L.z, ch, sr, sg, sb);
+        }
+      }
+    }
+
+    // Rock formations
+    for (const rk of rocks) {
+      const groundR = Math.round(seabedRowAt(rk.col, rk.z));
+      for (let dr = 0; dr < rk.h; dr++) {
+        const halfW = Math.round(rk.w * (1 - (dr / rk.h) * 0.55) * 0.5);
+        for (let dc = -halfW; dc <= halfW; dc++) {
+          let ch = 35; // '#'
+          if (dr === rk.h - 1) ch = 95;
+          else if (dc === -halfW) ch = 47;
+          else if (dc === halfW) ch = 92;
+          else if ((dc + dr) % 3 === 0) ch = 37;
+          const shade = 0.78 + (dr / rk.h) * 0.35;
+          plot(rk.col + dc, groundR - dr, rk.z, ch, T.rock[0] * shade, T.rock[1] * shade, T.rock[2] * shade);
+        }
+      }
+    }
+  }
+
+  function renderCorals() {
+    for (const cr of corals) {
+      const baseR = Math.round(seabedRowAt(cr.col, cr.z));
+      const [r, g, b] = cr.color;
+
+      if (cr.kind === 'staghorn') {
+        for (let h = 0; h < cr.size; h++) {
+          const sway = Math.round(Math.sin(time * 0.9 + cr.phase) * 0.35 * (h / cr.size));
+          plot(cr.col + sway, baseR - h, cr.z, h === 0 ? 124 : 89, r, g, b); // '|' or 'Y'
+          if (h >= 1) {
+            const spread = Math.min(2, h);
+            plot(cr.col - spread + sway, baseR - h, cr.z, 92, r * 0.95, g * 0.95, b * 0.95); // '\'
+            plot(cr.col + spread + sway, baseR - h, cr.z, 47, r * 1.05, g * 1.05, b * 1.05); // '/'
+          }
+        }
+      } else if (cr.kind === 'brain') {
+        const rad = Math.max(2, Math.floor(cr.size * 0.7));
+        for (let dr = 0; dr < 2; dr++) {
+          const span = dr === 0 ? rad : Math.max(1, rad - 1);
+          for (let dc = -span; dc <= span; dc++) {
+            const ch = dc === -span ? 40 : dc === span ? 41 : (dc + dr) % 2 === 0 ? 64 : 126;
+            plot(cr.col + dc, baseR - dr, cr.z, ch, r, g, b);
+          }
+        }
+      } else if (cr.kind === 'anemone') {
+        const tentacles = 5;
+        for (let t = 0; t < tentacles; t++) {
+          const off = (t - 2) * 1;
+          for (let h = 0; h < cr.size; h++) {
+            const sway = Math.round(
+              Math.sin(time * 2.1 * state.currentSpeed + cr.phase + t * 0.7 - h * 0.5) * (0.4 + h * 0.25)
+            );
+            const ch = h === cr.size - 1 ? 42 : sway > 0 ? 47 : sway < 0 ? 92 : 124;
+            const tipBoost = h === cr.size - 1 ? 1.25 : 0.82;
+            plot(cr.col + off + sway, baseR - h, cr.z, ch, r * tipBoost, g * tipBoost, b * tipBoost);
+          }
+        }
+      } else {
+        // Tube sponge
+        for (let h = 0; h < cr.size; h++) {
+          const ch = h === cr.size - 1 ? 79 : 124; // 'O' cap on '|'
+          plot(cr.col, baseR - h, cr.z, ch, r, g, b);
+          plot(cr.col + 2, baseR - Math.max(0, h - 1), cr.z, ch, r * 0.88, g * 0.88, b * 0.88);
+        }
+      }
+    }
+  }
+
+  function renderKelp(T) {
+    for (const k of kelps) {
+      const groundR = Math.round(seabedRowAt(k.col, k.z));
+      let prevX = k.col;
+
+      for (let h = 0; h < k.height; h++) {
+        const frac = h / Math.max(1, k.height - 1);
+        const wave =
+          Math.sin(time * k.speed * (0.55 + state.currentSpeed * 0.45) - h * k.freq + k.phase) +
+          0.35 * Math.sin(time * k.speed * 1.8 - h * k.freq * 1.7 + k.phase * 2);
+
+        const sway = wave * (k.type === 'kelp' ? 2.6 : 1.5) * Math.pow(frac, 1.25) * (0.5 + state.currentSpeed * 0.5);
+        const c = Math.round(k.col + sway);
+        const r = groundR - h;
+        if (r <= 2) break;
+
+        const dx = c - prevX;
+        prevX = c;
+
+        const kr = clamp(lerp(T.kelpBase[0], T.kelpTip[0], frac) + k.hueShift, 0, 255);
+        const kg = clamp(lerp(T.kelpBase[1], T.kelpTip[1], frac), 0, 255);
+        const kb = clamp(lerp(T.kelpBase[2], T.kelpTip[2], frac), 0, 255);
+
+        if (k.type === 'kelp') {
+          const stemCh = dx > 0 ? 47 : dx < 0 ? 92 : 124; // '/', '\', '|'
+          plot(c, r, k.z, stemCh, kr, kg, kb);
+
+          // Alternating swaying leaf fronds
+          if (h > 1 && h % 2 === 0) {
+            const side = (h / 2) % 2 === 0 ? -1 : 1;
+            const leafCh = side < 0 ? 40 : 41; // '(' or ')'
+            plot(c + side, r, k.z, leafCh, kr * 1.08, kg * 1.08, kb * 0.95);
+            if (h % 4 === 0) {
+              plot(c + side * 2, r, k.z, 126, kr * 0.92, kg * 0.95, kb * 0.9); // '~'
+            }
+          }
+        } else {
+          const ch = h === k.height - 1 ? 44 : dx > 0 ? 47 : dx < 0 ? 92 : 41;
+          plot(c, r, k.z, ch, kr * 0.9, kg * 0.95, kb * 0.9);
+        }
+      }
+    }
+  }
+
+  function renderUnderwaterRays(T) {
+    // Compute volumetric deep-ocean sunbeams into beamBuf (no artificial surface waterline)
+    beamBuf.fill(0);
+    const beamCount = 5;
+    for (let i = 0; i < beamCount; i++) {
+      const origin = cols * (0.14 + i * 0.19) + Math.sin(time * 0.22 + i * 1.7) * 9;
+      const beamHalfW = 4.5 + Math.sin(time * 0.35 + i) * 1.8;
+      for (let r = 0; r < rows - 2; r++) {
+        const center = origin + r * 0.38;
+        const spread = beamHalfW + r * 0.14;
+        const cStart = Math.max(0, Math.floor(center - spread));
+        const cEnd = Math.min(cols - 1, Math.ceil(center + spread));
+        const depthFade = Math.max(0, 1 - r / (rows * 0.94));
+        for (let c = cStart; c <= cEnd; c++) {
+          const dist = Math.abs(c - center) / spread;
+          const intensity = (1 - dist * dist) * depthFade * 0.72;
+          const idx = r * cols + c;
+          if (intensity > beamBuf[idx]) beamBuf[idx] = intensity;
+        }
+      }
+    }
+  }
+
+  function renderMotesAndBubbles(T) {
+    // Subtle marine snow & smooth bioluminescent deep plankton (no sudden '*' flashes)
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
+      const col = Math.round(m.x / charAspect);
+      const row = Math.round(m.y);
+      const isBio = activeNightFactor > 0.35 && i % 4 === 0;
+      if (isBio) {
+        const pulse = 0.55 + 0.35 * Math.sin(time * 1.4 + m.phase);
+        plot(col, row, m.z, 183, 80 * pulse, 232 * pulse, 250 * pulse, true);
+      } else {
+        const ch = m.z > 0.7 ? 183 : 46; // '·' or '.'
+        plot(col, row, m.z, ch, T.ray[0] * 0.45, T.ray[1] * 0.52, T.ray[2] * 0.6);
+      }
+    }
+
+    // Rising ASCII bubbles
+    for (const b of bubbles) {
+      const col = Math.round(b.x / charAspect);
+      const row = Math.round(b.y);
+      const heightFrac = 1 - clamp(b.y / worldH, 0, 1);
+      let ch = 46; // '.'
+      if (heightFrac > 0.68 && b.sizeBias > 0.45) ch = 176; // '°'
+      else if (heightFrac > 0.45 || b.sizeBias > 0.65) ch = 79; // 'O'
+      else if (heightFrac > 0.2 || b.sizeBias > 0.25) ch = 111; // 'o'
+
+      plot(col, row, b.z, ch, 195, 240, 255);
+    }
+  }
+
+  // =========================================================================
+  // PHYSICS & AI UPDATE
+  // =========================================================================
+  function updateSimulation(rawDt) {
+    const dt = state.zenMode ? rawDt * 0.55 : rawDt;
+    time += dt;
+    const cur = state.currentSpeed * (state.zenMode ? 0.65 : 1.0);
+
+    // 1. Update Sharks, Mantas, Turtles & Reef Fish
+    for (const c of creatures) {
+      const isShark = c.category === 'shark';
+      const isSlowLarge = c.category === 'manta' || c.category === 'turtle';
+      c.turnTimer -= dt;
+      c.wanderPhase += dt * (isShark || isSlowLarge ? 0.55 : 1.15);
+
+      // Periodic organic course changes
+      if (c.turnTimer <= 0) {
+        c.turnTimer = isShark ? rand(3.5, 7.5) : rand(1.4, 4.2);
+        // Occasionally make a full graceful 180° 3D turn!
+        if (Math.random() < (isShark ? 0.35 : 0.45)) {
+          c.targetYaw = wrapAngle(c.yaw + (Math.random() < 0.5 ? 1 : -1) * rand(1.8, Math.PI));
+        } else {
+          c.targetYaw = wrapAngle(c.yaw + rand(-0.7, 0.7));
+        }
+        c.targetPitch = rand(-0.22, 0.22);
+      }
+
+      // Smooth boundary steering (no wall bouncing!)
+      const marginX = isShark || isSlowLarge ? 14 : 7;
+      const minY = 4.5;
+      const maxY = worldH - 6.5;
+
+      if (c.x < marginX) {
+        c.targetYaw = lerpAngle(c.targetYaw, rand(-0.35, 0.35), 0.14);
+      } else if (c.x > worldW - marginX) {
+        c.targetYaw = lerpAngle(c.targetYaw, Math.PI + rand(-0.35, 0.35), 0.14);
+      }
+
+      if (c.y < minY) c.targetPitch = -0.25;
+      else if (c.y > maxY) c.targetPitch = 0.25;
+
+      // Keep Z inside viewing tank [0.22, 0.88]
+      if (c.z < 0.24 && Math.sin(c.yaw) < 0) {
+        c.targetYaw = Math.cos(c.yaw) >= 0 ? 0.2 : Math.PI - 0.2;
+      } else if (c.z > 0.86 && Math.sin(c.yaw) > 0) {
+        c.targetYaw = Math.cos(c.yaw) >= 0 ? -0.2 : Math.PI + 0.2;
+      }
+
+      // Reef fish dart-and-glide speed modulation + shark avoidance
+      if (c.category === 'fish') {
+        c.burstTimer += dt;
+        const burst = 0.72 + 0.38 * Math.sin(c.burstTimer * 1.7);
+        c.speed = lerp(c.speed, c.baseSpeed * burst, dt * 2.4);
+
+        for (const other of creatures) {
+          if (other.category === 'shark' && Math.abs(other.z - c.z) < 0.22) {
+            const dx = c.x - other.x;
+            const dy = c.y - other.y;
+            const d = Math.hypot(dx, dy);
+            if (d < 13 && d > 0.01) {
+              c.targetYaw = dx >= 0 ? 0 : Math.PI;
+              c.targetPitch = clamp((dy / d) * 0.45, -0.4, 0.4);
+              c.speed = c.baseSpeed * 1.8;
+            }
+          }
+        }
+      } else {
+        // Sharks, mantas & turtles slightly decelerate during tight turns for realistic momentum
+        const turnDelta = Math.abs(wrapAngle(c.targetYaw - c.yaw));
+        const desiredSpeed = c.baseSpeed * (turnDelta > 0.5 ? 0.82 : 1.0);
+        c.speed = lerp(c.speed, desiredSpeed, dt * 1.5);
+      }
+
+      const turnRate = isSlowLarge ? 0.85 : isShark ? 1.15 : 2.5;
+      c.yaw = lerpAngle(c.yaw, c.targetYaw + Math.sin(c.wanderPhase) * 0.12, dt * turnRate);
+      c.pitch = lerp(c.pitch, c.targetPitch, dt * 1.8);
+
+      // Integrate 3D position
+      c.x += Math.cos(c.yaw) * c.speed * dt;
+      c.y -= Math.sin(c.pitch) * c.speed * dt * 0.75;
+      c.z = clamp(c.z + Math.sin(c.yaw) * c.speed * dt * 0.022, 0.2, 0.9);
+      c.y = clamp(c.y, 3.2, worldH - 4.5);
+
+      // Wing/tail undulation phase tied to swimming velocity
+      c.swimPhase += dt * (c.category === 'manta' ? 2.4 : c.category === 'turtle' ? 2.9 : isShark ? 3.2 + c.speed * 0.42 : 4.8 + c.speed * 0.68);
+    }
+
+    // 2. Schooling Boids Physics
+    const schoolGoalX = worldW * 0.5 + Math.cos(time * 0.24) * (worldW * 0.3);
+    const schoolGoalY = worldH * 0.42 + Math.sin(time * 0.41) * (worldH * 0.16);
+
+    for (let i = 0; i < boids.length; i++) {
+      const b = boids[i];
+      let alignCos = 0;
+      let alignSin = 0;
+      let cohX = 0;
+      let cohY = 0;
+      let sepX = 0;
+      let sepY = 0;
+      let neighbors = 0;
+
+      for (let j = 0; j < boids.length; j++) {
+        if (i === j) continue;
+        const o = boids[j];
+        const dx = o.x - b.x;
+        const dy = o.y - b.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 10) {
+          neighbors++;
+          alignCos += Math.cos(o.yaw);
+          alignSin += Math.sin(o.yaw);
+          cohX += o.x;
+          cohY += o.y;
+          if (dist < 2.6 && dist > 0.001) {
+            sepX -= dx / dist;
+            sepY -= dy / dist;
+          }
+        }
+      }
+
+      let vx = Math.cos(b.yaw) * b.speed;
+      let vy = -Math.sin(b.pitch) * b.speed;
+
+      // Wander toward moving school attractor
+      vx += (schoolGoalX - b.x) * 0.08;
+      vy += (schoolGoalY - b.y) * 0.12;
+
+      if (neighbors > 0) {
+        vx += (alignCos / neighbors) * 1.4 + (cohX / neighbors - b.x) * 0.18 + sepX * 1.8;
+        vy += (cohY / neighbors - b.y) * 0.25 + sepY * 1.5;
+      }
+
+      // Avoid sharks!
+      for (const c of creatures) {
+        if (c.category === 'shark') {
+          const dx = b.x - c.x;
+          const dy = b.y - c.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 14 && d > 0.01) {
+            vx += (dx / d) * 12;
+            vy += (dy / d) * 10;
+          }
+        }
+      }
+
+      // Soft tank boundaries
+      if (b.x < 7) vx += 4;
+      if (b.x > worldW - 7) vx -= 4;
+      if (b.y < 5) vy += 3;
+      if (b.y > worldH - 7) vy -= 3;
+
+      const vz = Math.sin(time * 0.38 + i * 0.25) * 1.45;
+      const desiredYaw = Math.atan2(vz, vx) + Math.sin(time * 0.9 + i) * 0.12;
+      b.yaw = lerpAngle(b.yaw, desiredYaw, dt * 2.8);
+      b.pitch = lerp(b.pitch, clamp(-vy * 0.08, -0.4, 0.4), dt * 3.0);
+      b.speed = lerp(b.speed, 5.6, dt * 1.5);
+
+      b.x += Math.cos(b.yaw) * b.speed * dt;
+      b.y -= Math.sin(b.pitch) * b.speed * dt;
+      b.y = clamp(b.y, 4, worldH - 5.5);
+      b.z = clamp(b.z + Math.sin(b.yaw) * b.speed * dt * 0.012, 0.25, 0.85);
+      b.swimPhase += dt * (5.5 + b.speed * 0.8);
+    }
+
+    // 3. Jellyfish pulsing vertically & drifting laterally on the marine current
+    let jellyVisibilityChanged = false;
+    for (const j of jellies) {
+      if (!j.active) {
+        j.respawnTimer -= dt;
+        if (j.respawnTimer <= 0) {
+          j.active = true;
+          j.x = -6;
+          j.y = worldH * rand(0.22, 0.56);
+          j.z = rand(0.34, 0.78);
+          j.vy = 0;
+          j.driftMul = rand(0.85, 1.22);
+          jellyVisibilityChanged = true;
+        }
+        continue;
+      }
+
+      j.phase += dt * 1.75;
+      const pulse = Math.max(0, Math.sin(j.phase));
+      j.vy = lerp(j.vy, pulse > 0.35 ? -1.75 : 0.65, dt * 2.2);
+      j.y += j.vy * dt;
+      // Lateral drift carried by the current + slight undulating sway
+      j.x += (cur * (0.72 + j.z * 0.38) * j.driftMul + Math.sin(time * 0.55 + j.phase) * 0.25) * dt;
+
+      if (j.y < 5) j.vy = 0.9;
+      if (j.y > worldH - 9) j.vy = -1.6;
+
+      if (j.x > worldW + 8) {
+        j.active = false;
+        j.respawnTimer = rand(8, 22);
+        jellyVisibilityChanged = true;
+      }
+    }
+    if (jellyVisibilityChanged) notifyCounts();
+
+    // 4. Vent bubble emission & buoyancy (controlled by bubbleLevel)
+    if (state.bubbleLevel !== 'none') {
+      const intervalMul = state.bubbleLevel === 'high' ? 0.42 : state.bubbleLevel === 'low' ? 2.4 : 1.0;
+      const puffCount = state.bubbleLevel === 'high' ? 2 : 1;
+      for (const v of vents) {
+        v.timer -= dt;
+        if (v.timer <= 0) {
+          v.timer = v.interval * intervalMul * rand(0.6, 1.4);
+          const groundY = seabedRowAt(v.col, v.z) - 0.5;
+          for (let p = 0; p < puffCount; p++) {
+            bubbles.push({
+              x: v.col * charAspect + rand(-0.45, 0.45),
+              y: groundY - p * 0.4,
+              z: v.z,
+              vy: rand(3.0, 5.2),
+              wobbleFreq: rand(2.4, 4.2),
+              wobblePhase: rand(0, Math.PI * 2),
+              sizeBias: rand(0, 1),
+            });
+          }
+        }
+      }
+    }
+
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i];
+      b.y -= b.vy * dt;
+      b.vy += dt * 0.45; // accelerates slightly as bubble expands
+      b.x += (Math.sin(time * b.wobbleFreq + b.wobblePhase) * 0.65 + cur * 0.42) * dt;
+
+      if (b.y <= -0.5) {
+        bubbles.splice(i, 1);
+      }
+    }
+
+    // 5. Marine snow drift
+    for (const m of motes) {
+      m.x += (m.speed * cur * 0.8 + Math.sin(time * 0.5 + m.phase) * 0.18) * dt;
+      m.y += Math.cos(time * 0.4 + m.phase) * 0.14 * dt;
+      if (m.x > worldW) m.x -= worldW;
+      if (m.x < 0) m.x += worldW;
+      if (m.y > worldH - 3) m.y = 1;
+      if (m.y < 1) m.y = worldH - 3;
+    }
+
+    // 6. Rare benthic & crevice visitors
+    updateRareCreatures(dt);
+  }
+
+  // =========================================================================
+  // FRAME RENDERING
+  // =========================================================================
+  function renderFrame() {
+    const resolved = resolveActiveTheme();
+    activeThemePalette = resolved.palette;
+    activeNightFactor = resolved.nightFactor;
+    const T = activeThemePalette;
+
+    // 1. Paint deep underwater vertical gradient backdrop
+    const grad = ctx.createLinearGradient(0, 0, 0, height);
+    grad.addColorStop(0, `rgb(${Math.round(T.bgTop[0])},${Math.round(T.bgTop[1])},${Math.round(T.bgTop[2])})`);
+    grad.addColorStop(0.55, `rgb(${Math.round(T.bgMid[0])},${Math.round(T.bgMid[1])},${Math.round(T.bgMid[2])})`);
+    grad.addColorStop(1, `rgb(${Math.round(T.bgBottom[0])},${Math.round(T.bgBottom[1])},${Math.round(T.bgBottom[2])})`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    // 2. Clear Z-buffer
+    zBuf.fill(-1);
+    charBuf.fill(0);
+
+    // 3. Populate ASCII layers into Z-buffer (natural open seabed)
+    renderUnderwaterRays(T);
+    renderSeabedAndRocks(T);
+    renderCorals();
+    renderKelp(T);
+
+    for (const j of jellies) renderJelly(j);
+    for (const b of boids) renderBoid3D(b);
+    for (const c of creatures) {
+      if (c.category === 'manta') renderManta3D(c);
+      else if (c.category === 'turtle') renderTurtle3D(c);
+      else renderCreature3D(c);
+    }
+    for (const rc of rareCreatures) {
+      if (rc.kind === 'crab') renderRedCrab(rc);
+      else if (rc.kind === 'spider_crab') renderSpiderCrab(rc);
+      else if (rc.kind === 'octopus') renderOctopus3D(rc);
+      else if (rc.kind === 'moray') renderMorayEel(rc);
+      else if (rc.kind === 'starfish') renderStarfish(rc);
+    }
+
+    renderMotesAndBubbles(T);
+
+    // 4. Flush populated ASCII cells onto Canvas
+    ctx.font = `600 ${fontSize}px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.textBaseline = 'top';
+
+    let lastFill = '';
+    const xOffset = Math.floor((width - cols * cellW) * 0.5);
+    const yOffset = Math.floor((height - rows * cellH) * 0.5);
+
+    for (let r = 0; r < rows; r++) {
+      const rowBase = r * cols;
+      const py = yOffset + r * cellH;
+      for (let c = 0; c < cols; c++) {
+        const idx = rowBase + c;
+        const code = charBuf[idx];
+        if (code === 0 || code === 32) continue;
+
+        const fill = `rgb(${rBuf[idx]},${gBuf[idx]},${bBuf[idx]})`;
+        if (fill !== lastFill) {
+          ctx.fillStyle = fill;
+          lastFill = fill;
+        }
+        ctx.fillText(String.fromCharCode(code), xOffset + c * cellW, py);
+      }
+    }
+  }
+
+  function loop(ts) {
+    if (destroyed) return;
+    if (!lastTs) lastTs = ts;
+    const rawDt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    const dt = Math.min(rawDt, 0.05);
+
+    if (!state.paused && !state.reducedMotion) {
+      updateSimulation(dt);
+    } else if (state.reducedMotion && time === 0) {
+      updateSimulation(0.016);
+    }
+
+    renderFrame();
+    rafId = window.requestAnimationFrame(loop);
+  }
+
+  // Event listeners
+  let dragging = false;
+  let lastDragTime = 0;
+
+  const onPointerDown = (e) => {
+    if (e.button !== 0) return;
+    dragging = true;
+    interactAt(e.clientX, e.clientY);
+  };
+  const onPointerMove = (e) => {
+    if (!dragging) return;
+    const now = performance.now();
+    if (now - lastDragTime > 70) {
+      lastDragTime = now;
+      const rect = canvas.getBoundingClientRect();
+      const col = Math.floor((e.clientX - rect.left) / cellW);
+      const row = Math.floor((e.clientY - rect.top) / cellH);
+      spawnBubbleBurst(col, row, 4, 0.85);
+    }
+  };
+  const onPointerUp = () => {
+    dragging = false;
+  };
+  const onResize = () => resize();
+
+  canvas.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove);
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('resize', onResize);
+
+  resize();
+  initEcosystem();
+  rafId = window.requestAnimationFrame(loop);
+
+  return {
+    setTheme(theme) {
+      if (THEMES[theme] || theme === 'cycle' || theme === 'realtime') {
+        state.theme = theme;
+      }
+    },
+    setDensity(density) {
+      if (density === 'auto' || DENSITY_MAP[density]) {
+        state.density = density;
+        resize();
+      }
+    },
+    setBubbleLevel(level) {
+      if (level === 'low' || level === 'normal' || level === 'high' || level === 'none') {
+        state.bubbleLevel = level;
+        if (level === 'none') {
+          bubbles.length = 0;
+        }
+      }
+    },
+    setCurrentSpeed(speed) {
+      state.currentSpeed = clamp(Number(speed) || 1, 0.1, 3.0);
+    },
+    setPaused(paused) {
+      state.paused = Boolean(paused);
+    },
+    setZenMode(zen) {
+      state.zenMode = Boolean(zen);
+    },
+    setReducedMotion(reduced) {
+      state.reducedMotion = Boolean(reduced);
+    },
+    addFish() {
+      spawnFish();
+    },
+    addShark() {
+      spawnShark(Math.random() < 0.5 ? 'great_white' : 'hammerhead');
+    },
+    addManta() {
+      spawnManta();
+    },
+    addTurtle() {
+      spawnTurtle();
+    },
+    triggerBubbleStorm() {
+      for (let i = 0; i < 6; i++) {
+        spawnBubbleBurst(Math.round(rand(cols * 0.12, cols * 0.88)), Math.round(rows * 0.84), 8, rand(0.45, 0.88));
+      }
+    },
+    resetEcosystem() {
+      initEcosystem();
+    },
+    destroy() {
+      destroyed = true;
+      window.cancelAnimationFrame(rafId);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('resize', onResize);
+    },
+  };
+}
+
+      /**
+ * Ambiance sonore sous-marine générative (100% Web Audio API, zéro fichier externe)
+ */
+function createAquariumAudio() {
+  let ctx = null;
+  let masterGain = null;
+  let noiseSource = null;
+  let lfo = null;
+  let enabled = false;
+  let lastBubbleAt = 0;
+
+  function ensureContext() {
+    if (ctx) return true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return false;
+
+    ctx = new AudioCtx();
+    masterGain = ctx.createGain();
+    masterGain.gain.value = 0;
+    masterGain.connect(ctx.destination);
+
+    // Filtered brown-like underwater swell noise
+    const sampleRate = ctx.sampleRate;
+    const bufferLen = sampleRate * 4;
+    const buffer = ctx.createBuffer(1, bufferLen, sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < bufferLen; i++) {
+      const white = Math.random() * 2 - 1;
+      lastOut = (lastOut + 0.02 * white) / 1.02;
+      data[i] = lastOut * 2.6;
+    }
+
+    noiseSource = ctx.createBufferSource();
+    noiseSource.buffer = buffer;
+    noiseSource.loop = true;
+
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = 210;
+    lowpass.Q.value = 1.2;
+
+    const swellGain = ctx.createGain();
+    swellGain.gain.value = 0.24;
+
+    // Slow LFO modulating filter cutoff like deep ocean current
+    lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = 0.11;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 85;
+    lfo.connect(lfoGain);
+    lfoGain.connect(lowpass.frequency);
+
+    noiseSource.connect(lowpass);
+    lowpass.connect(swellGain);
+    swellGain.connect(masterGain);
+
+    noiseSource.start();
+    lfo.start();
+    return true;
+  }
+
+  function setEnabled(next) {
+    enabled = Boolean(next);
+    if (enabled) {
+      if (!ensureContext()) return false;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      const now = ctx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime(0.45, now, 0.35);
+    } else if (ctx && masterGain) {
+      const now = ctx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime(0, now, 0.25);
+    }
+    return enabled;
+  }
+
+  function playBubble(strength = 0.5) {
+    if (!enabled || !ctx || !masterGain || ctx.state !== 'running') return;
+    const nowMs = performance.now();
+    if (nowMs - lastBubbleAt < 110) return;
+    lastBubbleAt = nowMs;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+
+    const baseFreq = 260 + Math.random() * 340;
+    const dur = 0.09 + Math.random() * 0.07;
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * (1.45 + Math.random() * 0.45), now + dur);
+
+    const vol = Math.min(0.08, 0.025 + strength * 0.045);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    osc.connect(g);
+    g.connect(masterGain);
+
+    osc.start(now);
+    osc.stop(now + dur + 0.01);
+  }
+
+  function destroy() {
+    enabled = false;
+    try {
+      noiseSource?.stop();
+      lfo?.stop();
+      ctx?.close();
+    } catch {
+      // Ignore cleanup errors
+    }
+    ctx = null;
+    masterGain = null;
+    noiseSource = null;
+    lfo = null;
+  }
+
+  return {
+    setEnabled,
+    playBubble,
+    isEnabled: () => enabled,
+    destroy,
+  };
+}
+
+
+      var STORAGE_KEY = 'aquarium_ascii_prefs_v1';
+      var BUBBLE_CYCLE = [
+        { id: 'low', label: 'Faible' },
+        { id: 'normal', label: 'Normal' },
+        { id: 'high', label: 'Fort' },
+        { id: 'none', label: 'Aucune' }
+      ];
+      var prefs = { theme: 'lagoon', density: 'auto', bubbleLevel: 'normal', currentSpeed: 1.0, zenMode: false, keepAwake: true };
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) Object.assign(prefs, JSON.parse(raw));
+        var qp = new URLSearchParams(window.location.search);
+        if (qp.get('theme')) prefs.theme = qp.get('theme');
+        if (qp.get('density')) prefs.density = qp.get('density');
+        if (qp.get('bubbles')) prefs.bubbleLevel = qp.get('bubbles');
+        if (qp.get('zen') === '1' || qp.get('zen') === 'true') prefs.zenMode = true;
+      } catch (e) {}
+
+      function savePrefs() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)); } catch (e) {}
+      }
+
+      var canvas = document.getElementById('aquarium');
+      var menu = document.getElementById('menu');
+      var meta = document.getElementById('meta');
+      var paused = false;
+      var soundEnabled = false;
+      var menuOpen = false;
+      var wakeSentinel = null;
+
+      var audio = createAquariumAudio();
+      var aq = createAquarium(canvas, {
+        theme: prefs.theme,
+        density: prefs.density,
+        bubbleLevel: prefs.bubbleLevel,
+        currentSpeed: prefs.currentSpeed,
+        zenMode: prefs.zenMode,
+        reducedMotion: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        onCountsChange: function (counts) {
+          meta.textContent = counts.sharks + ' requins · ' + counts.fish + ' poissons · ' + counts.rays + ' raie · ' + counts.turtles + ' tortue';
+        },
+        onBubbleEmit: function (strength) {
+          audio.playBubble(strength);
+        }
+      });
+
+      function syncUi() {
+        document.querySelectorAll('#themeBtns [data-theme]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-theme') === prefs.theme);
+        });
+        document.querySelectorAll('#densityBtns [data-density]').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-density') === prefs.density);
+        });
+        document.getElementById('rangeCurrent').value = String(prefs.currentSpeed);
+        document.getElementById('currentVal').textContent = Number(prefs.currentSpeed).toFixed(1) + '×';
+        var btnZen = document.getElementById('btnZen');
+        btnZen.classList.toggle('active', prefs.zenMode);
+        var btnWake = document.getElementById('btnWake');
+        btnWake.textContent = prefs.keepAwake ? 'Veille bloquée' : 'Veille libre';
+        btnWake.classList.toggle('off', !prefs.keepAwake);
+        var btnBubbles = document.getElementById('btnBubbles');
+        var bInfo = BUBBLE_CYCLE.find(function (b) { return b.id === prefs.bubbleLevel; }) || BUBBLE_CYCLE[1];
+        btnBubbles.textContent = 'Bulles : ' + bInfo.label;
+        btnBubbles.classList.toggle('active', prefs.bubbleLevel !== 'none');
+      }
+      syncUi();
+
+      function requestWakeLock() {
+        if (!prefs.keepAwake || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+        if (!wakeSentinel || wakeSentinel.released) {
+          navigator.wakeLock.request('screen').then(function (s) { wakeSentinel = s; }).catch(function () {});
+        }
+      }
+      if (prefs.keepAwake) requestWakeLock();
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && prefs.keepAwake) requestWakeLock();
+      });
+
+      var idleTimer = null;
+      function resetIdle() {
+        document.body.classList.remove('cursor-idle');
+        if (idleTimer) clearTimeout(idleTimer);
+        if (!menuOpen) {
+          idleTimer = setTimeout(function () { document.body.classList.add('cursor-idle'); }, 2200);
+        }
+      }
+      resetIdle();
+      window.addEventListener('pointermove', resetIdle);
+      window.addEventListener('pointerdown', function () { resetIdle(); if (prefs.keepAwake) requestWakeLock(); });
+
+      function openMenuAt(x, y) {
+        menuOpen = true;
+        document.body.classList.remove('cursor-idle');
+        var mx = Math.min(Math.max(12, x), Math.max(12, window.innerWidth - 336));
+        var my = Math.min(Math.max(12, y), Math.max(12, window.innerHeight - 480));
+        menu.style.left = mx + 'px';
+        menu.style.top = my + 'px';
+        menu.classList.add('open');
+      }
+      function closeMenu() {
+        menuOpen = false;
+        menu.classList.remove('open');
+        resetIdle();
+      }
+
+      document.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+        openMenuAt(e.clientX, e.clientY);
+      });
+
+      var lpTimer = null;
+      canvas.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1) return;
+        var t = e.touches[0];
+        lpTimer = setTimeout(function () { openMenuAt(t.clientX, t.clientY); }, 520);
+      });
+      canvas.addEventListener('touchmove', function () { if (lpTimer) clearTimeout(lpTimer); });
+      canvas.addEventListener('touchend', function () { if (lpTimer) clearTimeout(lpTimer); });
+
+      window.addEventListener('pointerdown', function (e) {
+        if (menuOpen && !menu.contains(e.target) && e.button !== 2) {
+          closeMenu();
+        }
+      });
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+      document.addEventListener('fullscreenchange', function () {
+        var btnFs = document.getElementById('btnFullscreen');
+        var fs = Boolean(document.fullscreenElement);
+        btnFs.textContent = fs ? 'Quitter (F)' : 'Plein écran (F)';
+        btnFs.classList.toggle('active', fs);
+      });
+
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && menuOpen) { closeMenu(); return; }
+        if (e.code === 'Space') { e.preventDefault(); document.getElementById('btnPause').click(); }
+        else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+        else if (e.key === 'm' || e.key === 'M' || e.key === 'h' || e.key === 'H') {
+          if (menuOpen) closeMenu();
+          else openMenuAt(window.innerWidth / 2 - 162, window.innerHeight / 2 - 220);
+        }
+      });
+
+      document.getElementById('btnClose').addEventListener('click', closeMenu);
+      document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+      document.getElementById('btnPause').addEventListener('click', function () {
+        paused = !paused;
+        aq.setPaused(paused);
+        this.textContent = paused ? 'Reprendre' : 'Pause';
+        this.classList.toggle('active', paused);
+      });
+      document.getElementById('btnSound').addEventListener('click', function () {
+        soundEnabled = audio.setEnabled(!soundEnabled);
+        this.textContent = soundEnabled ? 'Son actif' : 'Son coupé';
+        this.classList.toggle('active', soundEnabled);
+      });
+      document.getElementById('btnZen').addEventListener('click', function () {
+        prefs.zenMode = !prefs.zenMode;
+        aq.setZenMode(prefs.zenMode);
+        savePrefs();
+        syncUi();
+      });
+      document.getElementById('btnWake').addEventListener('click', function () {
+        prefs.keepAwake = !prefs.keepAwake;
+        if (!prefs.keepAwake && wakeSentinel) { wakeSentinel.release().catch(function () {}); wakeSentinel = null; }
+        else requestWakeLock();
+        savePrefs();
+        syncUi();
+      });
+      document.getElementById('rangeCurrent').addEventListener('input', function (e) {
+        prefs.currentSpeed = parseFloat(e.target.value);
+        aq.setCurrentSpeed(prefs.currentSpeed);
+        savePrefs();
+        syncUi();
+      });
+      document.getElementById('themeBtns').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-theme]');
+        if (!btn) return;
+        prefs.theme = btn.getAttribute('data-theme');
+        aq.setTheme(prefs.theme);
+        savePrefs();
+        syncUi();
+      });
+      document.getElementById('densityBtns').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-density]');
+        if (!btn) return;
+        prefs.density = btn.getAttribute('data-density');
+        aq.setDensity(prefs.density);
+        savePrefs();
+        syncUi();
+      });
+      document.getElementById('btnAddFish').addEventListener('click', function () { aq.addFish(); });
+      document.getElementById('btnAddShark').addEventListener('click', function () { aq.addShark(); });
+      document.getElementById('btnAddManta').addEventListener('click', function () { aq.addManta(); });
+      document.getElementById('btnAddTurtle').addEventListener('click', function () { aq.addTurtle(); });
+      document.getElementById('btnBubbles').addEventListener('click', function () {
+        var idx = BUBBLE_CYCLE.findIndex(function (b) { return b.id === prefs.bubbleLevel; });
+        prefs.bubbleLevel = BUBBLE_CYCLE[(idx + 1) % BUBBLE_CYCLE.length].id;
+        aq.setBubbleLevel(prefs.bubbleLevel);
+        savePrefs();
+        syncUi();
+      });
+      document.getElementById('btnReset').addEventListener('click', function () { aq.resetEcosystem(); });
+    })();
+  </script>
+</body>
+</html>
